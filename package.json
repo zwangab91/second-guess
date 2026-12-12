@@ -1,0 +1,16 @@
+{
+  "name": "second-guess",
+  "version": "1.0.0",
+  "description": "Second Guess: a daily odds puzzle",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/check_engine.js && node tests/drive.js",
+    "og": "node tools/make_og.js"
+  },
+  "dependencies": {
+    "@fontsource/alfa-slab-one": "^5.3.1",
+    "@fontsource/figtree": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2"
+  },
+  "private": true
+}

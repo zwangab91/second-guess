@@ -1,0 +1,15 @@
+# Render Blueprint for the public site. site/ is built by build.py and committed,
+# so the deploy has nothing to build.
+services:
+  - type: web
+    name: second-guess
+    runtime: static
+    buildCommand: echo "site/ is prebuilt; run python3 build.py to rebuild it"
+    staticPublishPath: ./site
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

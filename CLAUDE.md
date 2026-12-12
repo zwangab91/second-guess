@@ -1,0 +1,32 @@
+# Second Guess — working notes for Claude Code
+
+Read `HANDOFF.md` first for what exists, what was checked and what comes next.
+`README.md` has the file map and how a puzzle is defined.
+
+## Commands
+
+```
+npm install                       # fonts for the offline preview and the link-preview card
+python3 build.py                  # site/index.html (website), dist/second-guess.html (Claude artifact), dist/preview.html
+SITE_URL=https://… python3 build.py   # same, with absolute link-preview tags for the live site
+node tests/check_engine.js        # every puzzle: formula vs independent exact value vs simulation
+node tests/drive.js               # plays the game in headless Chromium (PAGE=../site/index.html to test the website build)
+node tests/playtest.js            # score spread and ratings for four simulated player types
+node tools/make_og.js             # regenerates site/og.png
+```
+
+## Rules that must keep holding
+
+- `site/` is committed and is what Render serves. Rebuild it (`python3 build.py`) in the same commit as any change under `src/`.
+- A new or changed daily needs its exact value in `tests/exact.py` and a passing `check_engine.js`. Never ship a puzzle whose simulator and exact answer have not been checked against each other.
+- `BANK` order is the calendar (No. 1 = 1 Dec 2026). Do not reorder or remove published dailies; append.
+- Stats (streak, rating, averages) are derived from `save.days`, never stored. Keep it that way so saves can be merged.
+- Evidence is committed to the save before it animates, so a reload cannot re-roll it.
+- The page must work with no network beyond fonts, no account, and blocked storage.
+- No payments, tracking or third-party scripts without the owner's say-so.
+
+## Working agreements
+
+- Keep Claude credited on commits (author, or a `Co-Authored-By: Claude …` trailer), so it shows as a contributor.
+- Run `check_engine.js` and `drive.js` before pushing.
+- The owner judges by outcome: ship the change, then report what was done and what was checked.

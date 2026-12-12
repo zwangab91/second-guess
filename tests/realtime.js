@@ -1,0 +1,41 @@
+/* Real-clock run: lets the animations actually play, then captures the settled frames. */
+const { chromium } = require('playwright');
+const path = require('path');
+const OUT = process.env.SHOTS || path.join(__dirname, '../shots');
+require('fs').mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 405, height: 720 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  await page.goto('file://' + path.resolve(__dirname, '../dist/preview.html') + '#you');
+  await sleep(400);
+  console.log('today per page:', await page.evaluate(() => SG.dayNumber()), 'reel default', await page.inputValue('#reelDay'));
+  await page.fill('#reelDay', '5');
+  await page.click('#reelGo');
+  await sleep(2500); await page.screenshot({ path: OUT + '/rt-reel-1.png' });
+  await sleep(10000); await page.screenshot({ path: OUT + '/rt-reel-2.png' });
+  await sleep(6500); await page.screenshot({ path: OUT + '/rt-reel-3.png' });
+  await page.click('#reelClose');
+  // main game, real animations
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.click('#tab-today'); await sleep(300);
+  await page.evaluate(() => { const i = document.getElementById('gIn'); i.value = 22; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('#rLock'); await sleep(400);
+  await page.screenshot({ path: OUT + '/rt-2-second.png' });
+  await page.click('#ev10'); await sleep(900);
+  await page.screenshot({ path: OUT + '/rt-3-dropping.png' });
+  await sleep(1500);
+  await page.evaluate(() => { const i = document.getElementById('gIn'); i.value = 88; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.screenshot({ path: OUT + '/rt-4-adjusted.png' });
+  await page.click('#rLock'); await sleep(2600);
+  await page.screenshot({ path: OUT + '/rt-5-pouring.png' });
+  await sleep(3200);
+  await page.screenshot({ path: OUT + '/rt-6-result-viewport.png' });
+  console.log('scrollY after reveal', await page.evaluate(() => Math.round(window.scrollY)));
+  console.log(errors.length ? 'ERRORS ' + errors.join(' | ') : 'no console errors');
+  await browser.close();
+})();

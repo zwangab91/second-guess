@@ -1,0 +1,245 @@
+<div class="app" id="app">
+  <claude-header class="top">
+    <span class="mark">Second <i>Guess</i></span>
+    <span class="grow"></span>
+    <span class="chip" id="streakChip" hidden></span>
+  </claude-header>
+
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" class="tab" id="tab-today" data-view="today" aria-current="page">Today</button>
+    <button type="button" class="tab" id="tab-practice" data-view="practice">Practice</button>
+    <button type="button" class="tab" id="tab-archive" data-view="archive">Archive</button>
+    <button type="button" class="tab" id="tab-you" data-view="you">You</button>
+  </nav>
+
+  <main>
+    <!-- TODAY -->
+    <section class="view" id="v-today">
+      <details class="how" id="how">
+        <summary>How to play</summary>
+        <ol>
+          <li><b>Guess</b> the chance on the slider.</li>
+          <li><b>Check</b> it if you like: buy runs of the story as evidence. Ten runs cost a point.</li>
+          <li><b>Guess again.</b> Then watch it run 10,000 times.</li>
+        </ol>
+        <p>Your first guess is worth up to 30 points, your second up to 70. One puzzle a day, the same for everyone.</p>
+      </details>
+      <div class="slot" id="slot-today"></div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section class="view" id="v-practice" hidden>
+      <div class="panel" id="practice-list">
+        <h2>Practice</h2>
+        <p class="sub" id="drillQuota"></p>
+        <button type="button" class="primary" id="quickDrill">Quick drill, any idea</button>
+        <div class="rows" id="conceptRows"></div>
+      </div>
+      <div class="slot" id="slot-drill" hidden></div>
+    </section>
+
+    <!-- ARCHIVE -->
+    <section class="view" id="v-archive" hidden>
+      <div class="panel" id="archive-list">
+        <h2>Archive</h2>
+        <p class="sub" id="archSub"></p>
+        <div class="rows" id="archRows"></div>
+      </div>
+      <div class="slot" id="slot-arch" hidden></div>
+    </section>
+
+    <!-- YOU -->
+    <section class="view" id="v-you" hidden>
+      <div class="panel">
+        <h2 id="rankName">Rookie</h2>
+        <div class="tiles">
+          <div class="tile"><b id="stRating">1000</b><span>rating</span></div>
+          <div class="tile"><b id="stStreak">0</b><span>day streak</span></div>
+          <div class="tile"><b id="stGames">0</b><span>daily puzzles played</span></div>
+          <div class="tile"><b id="stAvg">0</b><span>average score</span></div>
+        </div>
+        <div id="histWrap" hidden>
+          <h3>Your last daily scores</h3>
+          <div class="bars" id="histBars" role="img" aria-label="Bar chart of your recent daily scores"></div>
+          <div class="bars-x"><span id="histFrom"></span><span id="histTo"></span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>How your gut does</h2>
+        <ul class="facts" id="facts"></ul>
+        <p class="sub" id="factsEmpty">Play three daily puzzles and your patterns show up here.</p>
+        <div id="ideaWrap">
+          <h3>By idea</h3>
+          <div class="kv" id="ideaTable"></div>
+          <button type="button" class="link" id="ideaLock" hidden>See how you do on each idea with a Season Pass</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Season Pass</h2>
+        <p class="sub" id="passState"></p>
+        <button type="button" class="ghostbtn" id="openPass">See what the pass includes</button>
+      </div>
+
+      <div class="panel" id="makerPanel">
+        <h2>Reel maker</h2>
+        <p class="sub">A tool for whoever runs the game, not for players. It plays a puzzle hands-free in a 9:16 frame: question, countdown, 10,000 runs, answer. Screen-record it for a daily short.</p>
+        <div class="setting">
+          <div><h3><label for="reelDay">Puzzle number</label></h3><p id="reelHint">Yesterday's is the default, so today's stays unspoiled.</p></div>
+          <input type="number" id="reelDay" class="num" min="1" step="1" inputmode="numeric">
+        </div>
+        <button type="button" class="ghostbtn" id="reelGo">Play the reel</button>
+      </div>
+
+      <div class="panel">
+        <h2>Settings</h2>
+        <div>
+          <div class="setting">
+            <div><h3>Sound</h3><p>Marble clicks as each run lands.</p></div>
+            <button type="button" class="switch" id="soundSw" role="switch" aria-checked="false" aria-label="Sound"></button>
+          </div>
+          <div class="setting">
+            <div><h3>Backup</h3><p id="cloudState">Your progress is saved in this browser.</p></div>
+            <button type="button" class="small" id="cloudBtn" hidden>Back up</button>
+          </div>
+          <div class="setting">
+            <div><h3>Start over</h3><p id="resetHint">Erase your results on this device.</p></div>
+            <button type="button" class="small danger" id="resetBtn">Erase</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- one round, moved between the Today, Practice and Archive slots -->
+  <article class="ticket" id="round" hidden>
+    <header class="t-head">
+      <span id="rNo">No. 0001</span>
+      <span class="t-date" id="rDate"></span>
+      <span class="t-lvl" id="rLvl" role="img" aria-label="Difficulty"><i></i><i></i><i></i><i></i></span>
+    </header>
+    <div class="t-body">
+      <button type="button" class="back" id="rBack" hidden>Back</button>
+      <p class="q" id="rQ"></p>
+
+      <div class="machine">
+        <button type="button" class="snd" id="sndBtn" aria-label="Turn sound on" title="Sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7"/><path id="sndOff" d="M17 9l5 6M22 9l-5 6"/></svg>
+        </button>
+        <canvas id="mc" aria-hidden="true"></canvas>
+        <div class="caps">
+          <div class="cap yes"><b id="capYesN">0</b><span id="capYes">Yes</span></div>
+          <div class="cap no"><b id="capNoN">0</b><span id="capNo">No</span></div>
+        </div>
+        <p class="tally" id="rTally"></p>
+        <p class="note" id="rNote"></p>
+        <p class="sr" id="sr" role="status" aria-live="polite"></p>
+        <div class="evidence" id="rEv" hidden>
+          <p class="ev-h" id="evHelp">Want evidence before you commit? Each run plays the story once.</p>
+          <div class="ev-btns">
+            <button type="button" id="ev10">Run it 10 times<small>costs 1 point</small></button>
+            <button type="button" id="ev50">Run it 50 times<small>costs 5 points</small></button>
+          </div>
+          <p class="ev-cost" id="evCost" hidden></p>
+        </div>
+      </div>
+
+      <div class="stage" id="stGuess">
+        <p class="step"><span id="rStep">Your first guess</span><span id="rStepSide"></span></p>
+        <div class="read"><output id="gOut" for="gIn">?</output><span class="pc">%</span></div>
+        <div class="slider">
+          <button type="button" class="nudge" id="gMinus" aria-label="One point lower">−</button>
+          <div class="trk fresh" id="gTrk">
+            <div class="band" id="gBand" hidden></div>
+            <div class="ghost" id="gGhost" hidden></div>
+            <input type="range" id="gIn" min="0" max="100" step="1" value="50" aria-label="Your guess, in percent">
+          </div>
+          <button type="button" class="nudge" id="gPlus" aria-label="One point higher">+</button>
+        </div>
+        <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        <div class="legend" id="gLegend" hidden>
+          <span class="lg-ghost"><i></i>your first guess</span>
+          <span class="lg-band" id="lgBand" hidden><i></i>where the evidence points</span>
+        </div>
+
+        <button type="button" class="primary" id="rLock" disabled>Lock in first guess</button>
+      </div>
+
+      <div class="stage" id="stDone" hidden>
+        <canvas id="chart" role="img" aria-label="Chart of the running share of runs where it happened, settling on the exact answer"></canvas>
+        <p class="chart-cap" id="chartCap"></p>
+        <div class="stage" id="resBody" hidden>
+          <div class="exact"><span id="exactLabel">Exact answer</span><b id="exactVal"></b></div>
+          <div class="stub">
+            <div class="stub-top">
+              <div class="score"><span id="scN">0</span><small>/100</small></div>
+              <div class="verdict" id="scV"></div>
+            </div>
+            <dl class="lines" id="scLines"></dl>
+          </div>
+          <div class="meta" id="scMeta"></div>
+          <div class="why">
+            <h3 id="whyT"></h3>
+            <p id="whyP"></p>
+            <button type="button" class="link" id="whyDrill"></button>
+          </div>
+          <div class="after">
+            <button type="button" class="primary" id="rShare">Copy my result</button>
+            <textarea id="shareBox" readonly hidden aria-label="Your result, ready to paste"></textarea>
+            <button type="button" class="ghostbtn" id="rAgain">Practice with a drill</button>
+            <button type="button" class="link" id="rYest" hidden>Play yesterday's puzzle too</button>
+            <p class="next" id="rNext"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <div class="reel" id="reel" hidden>
+    <div class="reel-stage" id="reelStage">
+      <div class="reel-top"><span class="mark">Second <i>Guess</i></span><span class="chip" id="reelNo"></span></div>
+      <p class="reel-q" id="reelQ"></p>
+      <div class="reel-card">
+        <canvas id="reelMc" aria-hidden="true"></canvas>
+        <div class="caps">
+          <div class="cap yes"><b id="reelYesN">0</b><span id="reelYes"></span></div>
+          <div class="cap no"><b id="reelNoN">0</b><span id="reelNo2"></span></div>
+        </div>
+        <p class="reel-tally" id="reelTally" hidden></p>
+        <canvas id="reelChart" aria-hidden="true" hidden></canvas>
+        <div class="reel-ans" id="reelAns" hidden><span>The answer</span><b id="reelVal"></b></div>
+      </div>
+      <div class="reel-ask" id="reelAsk" hidden><span>What is your guess?</span><b id="reelCount">5</b></div>
+      <p class="reel-foot" id="reelFoot" hidden>A new puzzle every day</p>
+    </div>
+    <div class="reel-ctl" id="reelCtl">
+      <button type="button" id="reelAgain">Replay</button>
+      <button type="button" id="reelClose">Close</button>
+    </div>
+  </div>
+
+  <dialog id="passDlg" aria-labelledby="passTitle">
+    <div class="pass">
+      <h2 id="passTitle">Season Pass</h2>
+      <p>The daily puzzle stays free. The pass is for people who want more than one a day.</p>
+      <div class="cols">
+        <div class="col">
+          <h3>Free</h3>
+          <ul><li>Today's puzzle</li><li>Yesterday's puzzle</li><li>3 practice drills a day</li><li>Streak and rating</li></ul>
+        </div>
+        <div class="col hot">
+          <h3>Season Pass</h3>
+          <ul><li>Every past puzzle</li><li>Unlimited drills in all 10 ideas</li><li>Your scores broken down by idea</li></ul>
+          <p class="price">$6 a month or $48 a year</p>
+        </div>
+      </div>
+      <p class="proto"><b>Beta.</b> Payments are not connected yet and the price is a proposal. Use the switch to try the pass-holder side for free.</p>
+      <div class="setting">
+        <div><h3>Preview as a pass holder</h3><p>Unlocks the archive, drills and breakdown on this device.</p></div>
+        <button type="button" class="switch" id="memberSw" role="switch" aria-checked="false" aria-label="Preview as a pass holder"></button>
+      </div>
+      <button type="button" class="primary" id="passClose">Done</button>
+    </div>
+  </dialog>
+</div>

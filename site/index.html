@@ -1,0 +1,2116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="One question a day about chance. Guess, check your guess against evidence, guess again, then watch it run 10,000 times.">
+<meta name="theme-color" content="#FFD23F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12173A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFD23F'/%3E%3Ccircle cx='32' cy='34' r='17' fill='%23E5402F'/%3E%3Ccircle cx='26' cy='27' r='4.5' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Second Guess">
+<meta property="og:description" content="One question a day about chance. Guess, check your guess against evidence, guess again, then watch it run 10,000 times.">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Second Guess</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one ticket-width column on a flat midway-yellow ground. The marble machine is the only thing that moves. */
+:root {
+  --ground: #FFD23F;      /* midway yellow: the table the ticket lies on */
+  --on-ground: #1B1E3F;
+  --card: #FFFCF2;        /* ticket stock */
+  --soft: #F4EFDC;        /* inset panels on the ticket */
+  --ink: #1B1E3F;         /* indigo ink */
+  --ink-2: #5B5F82;
+  --rule: #D8D2BC;        /* perforations and hairlines */
+  --hit: #E5402F;         /* tomato marble: it happened */
+  --miss: #B4B9CF;        /* slate marble: it did not */
+  --truth: #1F5FD1;       /* stamp blue: evidence and the exact answer */
+  --btn: #1B1E3F;
+  --on-btn: #FFFCF2;
+  --tab: rgba(27, 30, 63, .1);
+  --tab-on: #FFFCF2;
+  --display: 'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif;
+  --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #12173A; --on-ground: #F6F1DE; --card: #1D2450; --soft: #262E63; --ink: #F6F1DE; --ink-2: #A9AED0;
+    --rule: #3A427B; --hit: #FF6B57; --miss: #5A6399; --truth: #8DB8FF; --btn: #FFD23F; --on-btn: #1B1E3F;
+    --tab: rgba(246, 241, 222, .1); --tab-on: #343E85; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #12173A; --on-ground: #F6F1DE; --card: #1D2450; --soft: #262E63; --ink: #F6F1DE; --ink-2: #A9AED0;
+  --rule: #3A427B; --hit: #FF6B57; --miss: #5A6399; --truth: #8DB8FF; --btn: #FFD23F; --on-btn: #1B1E3F;
+  --tab: rgba(246, 241, 222, .1); --tab-on: #343E85; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: var(--ground); color: var(--on-ground);
+  font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 2.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--truth); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
+.app { max-width: 34rem; margin: 0 auto; display: flex; flex-direction: column; gap: .75rem; }
+
+/* ---- header */
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding-block: .85rem .1rem; min-height: 3.25rem; min-width: 0;
+  --claude-color: var(--on-ground); --claude-background: transparent; --claude-radius: 999px; --claude-height: 2.25rem; --claude-font-family: var(--body);
+}
+.mark { font-family: var(--display); font-size: 1.55rem; line-height: 1; letter-spacing: .01em; text-transform: uppercase; color: var(--on-ground); white-space: nowrap; }
+.mark i { font-style: normal; color: var(--hit); }
+.grow { flex: 1; }
+.chip { font: 600 .78rem/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: .45rem .6rem; border-radius: 999px; background: var(--tab); white-space: nowrap; }
+
+/* ---- tabs */
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--tab); }
+.tab { border: 0; background: transparent; padding: .5rem .25rem; border-radius: 999px; font-weight: 700; font-size: .95rem; min-width: 0; }
+.tab[aria-current="page"] { background: var(--tab-on); color: var(--ink); }
+
+/* ---- ticket */
+.view { display: flex; flex-direction: column; gap: .75rem; }
+.ticket { background: var(--card); color: var(--ink); border-radius: 18px; position: relative; }
+.t-head { display: flex; align-items: center; gap: .75rem; padding: .8rem 1.15rem .7rem; font: 600 .78rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; border-bottom: 2px dashed var(--rule); position: relative; }
+.t-head::before, .t-head::after { content: ""; position: absolute; bottom: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--ground); }
+.t-head::before { left: -8px; } .t-head::after { right: -8px; }
+.t-date { color: var(--ink-2); flex: 1; }
+.t-lvl { display: inline-flex; gap: 3px; align-items: center; }
+.t-lvl i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.t-lvl i.on { background: var(--ink); }
+.t-body { padding: 1rem 1.15rem 1.2rem; display: flex; flex-direction: column; gap: 1rem; }
+.back { align-self: flex-start; border: 0; background: none; padding: 0; font-weight: 700; font-size: .9rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.q { font-size: 1.14rem; line-height: 1.42; font-weight: 600; text-wrap: pretty; }
+
+/* ---- marble machine */
+.machine { background: var(--soft); border-radius: 14px; padding: .5rem .6rem .7rem; display: flex; flex-direction: column; gap: .35rem; position: relative; }
+.q, #chart, #rLock { scroll-margin-block: .75rem; }
+#mc { display: block; width: 100%; height: 188px; }
+.caps { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; text-align: center; }
+.cap { min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.cap b { font: 600 1.05rem/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.cap span { font-size: .8rem; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; gap: .3rem; }
+.cap span::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.cap.yes span::before { background: var(--hit); } .cap.no span::before { background: var(--miss); }
+.tally { text-align: center; font: 500 .82rem/1.3 var(--mono); color: var(--ink); min-height: 1.1em; font-variant-numeric: tabular-nums; }
+.note { text-align: center; font-size: .82rem; color: var(--ink-2); min-height: 1.25em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.snd { position: absolute; top: .45rem; right: .5rem; width: 2rem; height: 2rem; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); display: grid; place-items: center; padding: 0; }
+.snd svg { width: 18px; height: 18px; }
+
+/* ---- guessing */
+.stage { display: flex; flex-direction: column; gap: .8rem; }
+.step { font: 600 .78rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.read { display: flex; align-items: baseline; justify-content: center; gap: .15rem; font-family: var(--display); line-height: .95; }
+.read output { font-size: 3.6rem; min-width: 1.3em; text-align: right; font-variant-numeric: tabular-nums; }
+.read .pc { font-size: 1.7rem; color: var(--ink-2); }
+.stage.second .read output { font-size: 3rem; }
+.stage.second .read .pc { font-size: 1.45rem; }
+.slider { display: flex; align-items: center; gap: .5rem; }
+.nudge { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 2px solid var(--ink); background: transparent; font: 700 1.2rem/1 var(--body); display: grid; place-items: center; padding: 0; }
+.trk { position: relative; flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; }
+.trk::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 12px; margin-top: -6px; border-radius: 999px; background: var(--rule); }
+.trk input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; position: relative; z-index: 2; cursor: grab; touch-action: pan-y; }
+.trk input::-webkit-slider-runnable-track { height: 12px; background: transparent; }
+.trk input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -11px; border-radius: 50%; background: var(--hit); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+.trk input::-moz-range-track { height: 12px; background: transparent; }
+.trk input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--hit); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+.trk.fresh input::-webkit-slider-thumb { opacity: .45; }
+.trk.fresh input::-moz-range-thumb { opacity: .45; }
+.band { position: absolute; top: 50%; height: 12px; margin-top: -6px; border-radius: 999px; z-index: 1; background: var(--truth); opacity: .5;
+  left: calc(17px + (100% - 34px) * var(--a)); width: calc((100% - 34px) * (var(--b) - var(--a))); min-width: 4px; }
+.ghost { position: absolute; top: 50%; width: 4px; height: 28px; margin: -14px 0 0 -2px; border-radius: 2px; background: var(--ink-2); z-index: 1; left: calc(17px + (100% - 34px) * var(--p)); }
+.ticks { display: flex; justify-content: space-between; font: 500 .7rem/1 var(--mono); color: var(--ink-2); padding: 0 calc(3rem + 9px); margin-top: -.5rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem .9rem; justify-content: center; font-size: .8rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.legend i { display: inline-block; }
+.legend .lg-ghost i { width: 4px; height: 14px; border-radius: 2px; background: var(--ink-2); }
+.legend .lg-band i { width: 18px; height: 8px; border-radius: 4px; background: var(--truth); opacity: .5; }
+
+.evidence { border-top: 2px dashed var(--rule); margin-top: .35rem; padding-top: .7rem; display: flex; flex-direction: column; gap: .55rem; }
+.ev-h { font-size: .92rem; text-align: center; }
+.ev-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.ev-btns button { border: 2px solid var(--ink); background: transparent; border-radius: 14px; padding: .6rem .5rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: .1rem; line-height: 1.2; min-width: 0; }
+.ev-btns button small { font: 500 .74rem/1.2 var(--mono); color: var(--ink-2); }
+.ev-btns button:disabled { opacity: .4; }
+.ev-cost { font: 500 .8rem/1.3 var(--mono); color: var(--ink-2); text-align: center; min-height: 1.1em; }
+.primary { border: 0; background: var(--btn); color: var(--on-btn); border-radius: 999px; padding: .9rem 1.2rem; font-weight: 800; font-size: 1.02rem; width: 100%; }
+.primary:disabled { opacity: .35; }
+.ghostbtn { border: 2px solid var(--ink); background: transparent; border-radius: 999px; padding: .7rem 1.1rem; font-weight: 700; width: 100%; }
+.link { border: 0; background: none; padding: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-align: left; color: var(--ink); }
+
+/* ---- result */
+#chart { display: block; width: 100%; height: 168px; }
+.chart-cap { font-size: .8rem; color: var(--ink-2); text-align: center; margin-top: -.5rem; }
+.stub { border-top: 2px dashed var(--rule); padding-top: 1rem; display: flex; flex-direction: column; gap: .8rem; }
+.stub-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.score { font-family: var(--display); line-height: .9; display: flex; align-items: baseline; gap: .25rem; }
+.score span { font-size: 4.4rem; font-variant-numeric: tabular-nums; }
+.score small { font: 600 .9rem/1 var(--mono); color: var(--ink-2); }
+.verdict { font: 600 .95rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: .5rem .8rem; border: 2.5px solid var(--truth); color: var(--truth); border-radius: 8px; transform: rotate(-4deg); white-space: nowrap; }
+.verdict.pop { animation: stamp .32s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes stamp { from { transform: rotate(-14deg) scale(2.1); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+.lines { display: grid; grid-template-columns: 1fr auto; gap: .35rem .75rem; font-size: .95rem; min-width: 0; }
+.lines dt { color: var(--ink-2); min-width: 0; }
+.lines dt b { color: var(--ink); font-weight: 700; }
+.lines dd { font: 600 .92rem/1.6 var(--mono); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.exact { background: var(--soft); border-radius: 12px; padding: .7rem .9rem; display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+.exact b { font-family: var(--display); font-weight: 400; font-size: 1.6rem; color: var(--truth); line-height: 1; }
+.exact span { font-size: .9rem; color: var(--ink-2); }
+.why { display: flex; flex-direction: column; gap: .5rem; }
+.why h3 { font-family: var(--display); font-weight: 400; font-size: 1.25rem; line-height: 1.15; text-wrap: balance; }
+.why p { font-size: 1rem; line-height: 1.55; max-width: 65ch; }
+.meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+.meta .chip { background: var(--soft); color: var(--ink); }
+.after { display: flex; flex-direction: column; gap: .6rem; }
+.next { text-align: center; font-size: .9rem; color: var(--ink-2); }
+#rYest { align-self: center; }
+#shareBox { width: 100%; min-height: 7.2rem; font: 500 .85rem/1.4 var(--mono); border-radius: 12px; border: 2px solid var(--rule); background: var(--soft); color: var(--ink); padding: .6rem .7rem; resize: none; }
+
+/* ---- how to play */
+.how { background: var(--tab); border-radius: 14px; padding: .65rem .9rem; font-size: .95rem; }
+.how summary { font-weight: 800; cursor: pointer; }
+.how ol { padding-left: 1.2rem; margin-top: .45rem; display: flex; flex-direction: column; gap: .15rem; }
+.how p { margin-top: .5rem; }
+
+/* ---- lists: practice and archive */
+.panel { background: var(--card); color: var(--ink); border-radius: 18px; padding: 1.1rem 1.15rem; display: flex; flex-direction: column; gap: .85rem; }
+.panel h2 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; }
+.panel h3 { font-size: 1rem; font-weight: 800; }
+.sub { color: var(--ink-2); font-size: .93rem; }
+.rows { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: .2rem .9rem; align-items: center; padding: .8rem 0; border-top: 2px dashed var(--rule); }
+.row:first-child { border-top: 0; padding-top: .2rem; }
+.row h3 { grid-column: 1; }
+.row p { grid-column: 1; font-size: .9rem; color: var(--ink-2); min-width: 0; }
+.row .stat { grid-column: 1; font: 500 .76rem/1.3 var(--mono); color: var(--ink-2); }
+.row .go { grid-column: 2; grid-row: 1 / span 3; border: 2px solid var(--ink); background: transparent; border-radius: 999px; padding: .5rem .95rem; font-weight: 800; white-space: nowrap; }
+.row .go.done { border-color: transparent; background: var(--soft); font: 600 .9rem/1.2 var(--mono); }
+.row .go.locked { border-style: dashed; color: var(--ink-2); }
+.a-no { font: 600 .76rem/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+
+/* ---- you */
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+.tile { background: var(--soft); border-radius: 14px; padding: .8rem .9rem; min-width: 0; }
+.tile b { display: block; font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tile span { font-size: .85rem; color: var(--ink-2); }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 84px; padding-top: 4px; }
+.bars i { flex: 1; max-width: 28px; background: var(--ink); border-radius: 4px 4px 0 0; min-height: 3px; }
+.bars-x { display: flex; justify-content: space-between; font: 500 .7rem/1 var(--mono); color: var(--ink-2); }
+.facts { display: flex; flex-direction: column; gap: .45rem; padding-left: 1.1rem; }
+.kv { display: grid; grid-template-columns: 1fr auto auto; gap: .25rem 1rem; font-size: .92rem; }
+.kv span:nth-child(3n+2), .kv span:nth-child(3n) { font: 500 .85rem/1.6 var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.kv .hd { font: 600 .7rem/1.6 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-top: 2px dashed var(--rule); }
+.setting:first-of-type { border-top: 0; }
+.setting p { font-size: .9rem; color: var(--ink-2); }
+.setting .small { border: 2px solid var(--ink); background: transparent; border-radius: 999px; padding: .45rem .9rem; font-weight: 700; white-space: nowrap; flex: none; }
+.setting .small.danger { border-color: var(--hit); color: var(--hit); }
+.switch { flex: none; width: 3.1rem; height: 1.8rem; border-radius: 999px; border: 2px solid var(--ink); background: transparent; position: relative; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--ink); transition: transform .15s; }
+.switch[aria-checked="true"] { background: var(--hit); }
+.switch[aria-checked="true"]::after { transform: translateX(1.3rem); background: var(--card); }
+
+.num { flex: none; width: 5.2rem; font: 600 1rem/1 var(--mono); padding: .5rem .6rem; border-radius: 10px; border: 2px solid var(--ink); background: transparent; color: var(--ink); text-align: center; }
+
+/* ---- reel maker: a 9:16 stage that plays one puzzle hands-free */
+.reel { position: fixed; inset: 0; z-index: 40; background: #090B1D; display: grid; place-items: center; }
+.reel-stage { height: min(100%, calc(100vw * 16 / 9)); aspect-ratio: 9 / 16; background: var(--ground); color: var(--on-ground); container-type: size; display: flex; flex-direction: column; gap: 2cqh; padding: 5cqh 6cqw 4cqh; overflow: hidden; }
+.reel-top { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
+.reel-top .mark { font-size: 3.3cqh; }
+.reel-top .chip { font-size: 1.6cqh; padding: 1cqh 1.4cqh; }
+.reel-q { font-size: 2.95cqh; line-height: 1.32; font-weight: 700; text-wrap: pretty; }
+.reel-q.long { font-size: 2.3cqh; }
+.reel-card { background: var(--card); color: var(--ink); border-radius: 2.4cqh; padding: 1.4cqh 3cqw 2cqh; display: flex; flex-direction: column; gap: .9cqh; }
+#reelMc { display: block; width: 100%; height: 25cqh; }
+.reel .cap b { font-size: 2.5cqh; } .reel .cap span { font-size: 1.7cqh; }
+.reel .cap span::before { width: 1.3cqh; height: 1.3cqh; }
+.reel-tally { font: 600 1.85cqh/1.2 var(--mono); text-align: center; font-variant-numeric: tabular-nums; }
+#reelChart { display: block; width: 100%; height: 16cqh; }
+.reel-ans { text-align: center; padding-top: .6cqh; }
+.reel-ans span { display: block; font: 600 1.8cqh/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.reel-ans b { display: block; font-family: var(--display); font-weight: 400; font-size: 12cqh; line-height: 1.05; color: var(--truth); animation: stamp .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.reel-ask { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: var(--display); font-size: 3.8cqh; line-height: 1.1; }
+.reel-ask b { font-weight: 400; font-size: 12cqh; line-height: 1; color: var(--hit); }
+.reel-foot { margin-top: auto; text-align: center; font: 600 1.8cqh/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.reel-ctl { position: fixed; z-index: 41; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; justify-content: center; gap: .6rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); transition: opacity .2s; }
+.reel-ctl.quiet { opacity: 0; pointer-events: none; }
+.reel-ctl button { border: 0; border-radius: 999px; padding: .65rem 1.1rem; background: #FFFCF2; color: #1B1E3F; font-weight: 800; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+
+/* ---- season pass dialog */
+dialog { border: 0; padding: 0; border-radius: 20px; background: var(--card); color: var(--ink); width: min(30rem, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+dialog::backdrop { background: rgba(10, 12, 30, .6); }
+.pass { padding: 1.3rem 1.25rem 1.25rem; display: flex; flex-direction: column; gap: .9rem; }
+.pass h2 { font-family: var(--display); font-weight: 400; font-size: 1.8rem; line-height: 1.05; }
+.pass ul { padding-left: 1.15rem; display: flex; flex-direction: column; gap: .2rem; font-size: .95rem; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.col { background: var(--soft); border-radius: 14px; padding: .8rem .85rem; min-width: 0; }
+.col h3 { font-size: .95rem; font-weight: 800; margin-bottom: .35rem; }
+.col.hot { outline: 2px solid var(--ink); }
+.price { font: 600 .82rem/1.3 var(--mono); margin-top: .5rem; }
+.proto { border: 2px dashed var(--truth); border-radius: 12px; padding: .65rem .8rem; font-size: .88rem; }
+.proto b { color: var(--truth); }
+@media (max-width: 520px) { #streakChip { display: none; } }
+@media (max-width: 420px) { .cols { grid-template-columns: 1fr; } .mark { font-size: 1.35rem; } .q { font-size: 1.06rem; } }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } .verdict.pop, .reel-ans b { animation: none; } .reel-ctl { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <claude-header class="top">
+    <span class="mark">Second <i>Guess</i></span>
+    <span class="grow"></span>
+    <span class="chip" id="streakChip" hidden></span>
+  </claude-header>
+
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" class="tab" id="tab-today" data-view="today" aria-current="page">Today</button>
+    <button type="button" class="tab" id="tab-practice" data-view="practice">Practice</button>
+    <button type="button" class="tab" id="tab-archive" data-view="archive">Archive</button>
+    <button type="button" class="tab" id="tab-you" data-view="you">You</button>
+  </nav>
+
+  <main>
+    <!-- TODAY -->
+    <section class="view" id="v-today">
+      <details class="how" id="how">
+        <summary>How to play</summary>
+        <ol>
+          <li><b>Guess</b> the chance on the slider.</li>
+          <li><b>Check</b> it if you like: buy runs of the story as evidence. Ten runs cost a point.</li>
+          <li><b>Guess again.</b> Then watch it run 10,000 times.</li>
+        </ol>
+        <p>Your first guess is worth up to 30 points, your second up to 70. One puzzle a day, the same for everyone.</p>
+      </details>
+      <div class="slot" id="slot-today"></div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section class="view" id="v-practice" hidden>
+      <div class="panel" id="practice-list">
+        <h2>Practice</h2>
+        <p class="sub" id="drillQuota"></p>
+        <button type="button" class="primary" id="quickDrill">Quick drill, any idea</button>
+        <div class="rows" id="conceptRows"></div>
+      </div>
+      <div class="slot" id="slot-drill" hidden></div>
+    </section>
+
+    <!-- ARCHIVE -->
+    <section class="view" id="v-archive" hidden>
+      <div class="panel" id="archive-list">
+        <h2>Archive</h2>
+        <p class="sub" id="archSub"></p>
+        <div class="rows" id="archRows"></div>
+      </div>
+      <div class="slot" id="slot-arch" hidden></div>
+    </section>
+
+    <!-- YOU -->
+    <section class="view" id="v-you" hidden>
+      <div class="panel">
+        <h2 id="rankName">Rookie</h2>
+        <div class="tiles">
+          <div class="tile"><b id="stRating">1000</b><span>rating</span></div>
+          <div class="tile"><b id="stStreak">0</b><span>day streak</span></div>
+          <div class="tile"><b id="stGames">0</b><span>daily puzzles played</span></div>
+          <div class="tile"><b id="stAvg">0</b><span>average score</span></div>
+        </div>
+        <div id="histWrap" hidden>
+          <h3>Your last daily scores</h3>
+          <div class="bars" id="histBars" role="img" aria-label="Bar chart of your recent daily scores"></div>
+          <div class="bars-x"><span id="histFrom"></span><span id="histTo"></span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>How your gut does</h2>
+        <ul class="facts" id="facts"></ul>
+        <p class="sub" id="factsEmpty">Play three daily puzzles and your patterns show up here.</p>
+        <div id="ideaWrap">
+          <h3>By idea</h3>
+          <div class="kv" id="ideaTable"></div>
+          <button type="button" class="link" id="ideaLock" hidden>See how you do on each idea with a Season Pass</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Season Pass</h2>
+        <p class="sub" id="passState"></p>
+        <button type="button" class="ghostbtn" id="openPass">See what the pass includes</button>
+      </div>
+
+      <div class="panel" id="makerPanel">
+        <h2>Reel maker</h2>
+        <p class="sub">A tool for whoever runs the game, not for players. It plays a puzzle hands-free in a 9:16 frame: question, countdown, 10,000 runs, answer. Screen-record it for a daily short.</p>
+        <div class="setting">
+          <div><h3><label for="reelDay">Puzzle number</label></h3><p id="reelHint">Yesterday's is the default, so today's stays unspoiled.</p></div>
+          <input type="number" id="reelDay" class="num" min="1" step="1" inputmode="numeric">
+        </div>
+        <button type="button" class="ghostbtn" id="reelGo">Play the reel</button>
+      </div>
+
+      <div class="panel">
+        <h2>Settings</h2>
+        <div>
+          <div class="setting">
+            <div><h3>Sound</h3><p>Marble clicks as each run lands.</p></div>
+            <button type="button" class="switch" id="soundSw" role="switch" aria-checked="false" aria-label="Sound"></button>
+          </div>
+          <div class="setting">
+            <div><h3>Backup</h3><p id="cloudState">Your progress is saved in this browser.</p></div>
+            <button type="button" class="small" id="cloudBtn" hidden>Back up</button>
+          </div>
+          <div class="setting">
+            <div><h3>Start over</h3><p id="resetHint">Erase your results on this device.</p></div>
+            <button type="button" class="small danger" id="resetBtn">Erase</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- one round, moved between the Today, Practice and Archive slots -->
+  <article class="ticket" id="round" hidden>
+    <header class="t-head">
+      <span id="rNo">No. 0001</span>
+      <span class="t-date" id="rDate"></span>
+      <span class="t-lvl" id="rLvl" role="img" aria-label="Difficulty"><i></i><i></i><i></i><i></i></span>
+    </header>
+    <div class="t-body">
+      <button type="button" class="back" id="rBack" hidden>Back</button>
+      <p class="q" id="rQ"></p>
+
+      <div class="machine">
+        <button type="button" class="snd" id="sndBtn" aria-label="Turn sound on" title="Sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7"/><path id="sndOff" d="M17 9l5 6M22 9l-5 6"/></svg>
+        </button>
+        <canvas id="mc" aria-hidden="true"></canvas>
+        <div class="caps">
+          <div class="cap yes"><b id="capYesN">0</b><span id="capYes">Yes</span></div>
+          <div class="cap no"><b id="capNoN">0</b><span id="capNo">No</span></div>
+        </div>
+        <p class="tally" id="rTally"></p>
+        <p class="note" id="rNote"></p>
+        <p class="sr" id="sr" role="status" aria-live="polite"></p>
+        <div class="evidence" id="rEv" hidden>
+          <p class="ev-h" id="evHelp">Want evidence before you commit? Each run plays the story once.</p>
+          <div class="ev-btns">
+            <button type="button" id="ev10">Run it 10 times<small>costs 1 point</small></button>
+            <button type="button" id="ev50">Run it 50 times<small>costs 5 points</small></button>
+          </div>
+          <p class="ev-cost" id="evCost" hidden></p>
+        </div>
+      </div>
+
+      <div class="stage" id="stGuess">
+        <p class="step"><span id="rStep">Your first guess</span><span id="rStepSide"></span></p>
+        <div class="read"><output id="gOut" for="gIn">?</output><span class="pc">%</span></div>
+        <div class="slider">
+          <button type="button" class="nudge" id="gMinus" aria-label="One point lower">−</button>
+          <div class="trk fresh" id="gTrk">
+            <div class="band" id="gBand" hidden></div>
+            <div class="ghost" id="gGhost" hidden></div>
+            <input type="range" id="gIn" min="0" max="100" step="1" value="50" aria-label="Your guess, in percent">
+          </div>
+          <button type="button" class="nudge" id="gPlus" aria-label="One point higher">+</button>
+        </div>
+        <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        <div class="legend" id="gLegend" hidden>
+          <span class="lg-ghost"><i></i>your first guess</span>
+          <span class="lg-band" id="lgBand" hidden><i></i>where the evidence points</span>
+        </div>
+
+        <button type="button" class="primary" id="rLock" disabled>Lock in first guess</button>
+      </div>
+
+      <div class="stage" id="stDone" hidden>
+        <canvas id="chart" role="img" aria-label="Chart of the running share of runs where it happened, settling on the exact answer"></canvas>
+        <p class="chart-cap" id="chartCap"></p>
+        <div class="stage" id="resBody" hidden>
+          <div class="exact"><span id="exactLabel">Exact answer</span><b id="exactVal"></b></div>
+          <div class="stub">
+            <div class="stub-top">
+              <div class="score"><span id="scN">0</span><small>/100</small></div>
+              <div class="verdict" id="scV"></div>
+            </div>
+            <dl class="lines" id="scLines"></dl>
+          </div>
+          <div class="meta" id="scMeta"></div>
+          <div class="why">
+            <h3 id="whyT"></h3>
+            <p id="whyP"></p>
+            <button type="button" class="link" id="whyDrill"></button>
+          </div>
+          <div class="after">
+            <button type="button" class="primary" id="rShare">Copy my result</button>
+            <textarea id="shareBox" readonly hidden aria-label="Your result, ready to paste"></textarea>
+            <button type="button" class="ghostbtn" id="rAgain">Practice with a drill</button>
+            <button type="button" class="link" id="rYest" hidden>Play yesterday's puzzle too</button>
+            <p class="next" id="rNext"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <div class="reel" id="reel" hidden>
+    <div class="reel-stage" id="reelStage">
+      <div class="reel-top"><span class="mark">Second <i>Guess</i></span><span class="chip" id="reelNo"></span></div>
+      <p class="reel-q" id="reelQ"></p>
+      <div class="reel-card">
+        <canvas id="reelMc" aria-hidden="true"></canvas>
+        <div class="caps">
+          <div class="cap yes"><b id="reelYesN">0</b><span id="reelYes"></span></div>
+          <div class="cap no"><b id="reelNoN">0</b><span id="reelNo2"></span></div>
+        </div>
+        <p class="reel-tally" id="reelTally" hidden></p>
+        <canvas id="reelChart" aria-hidden="true" hidden></canvas>
+        <div class="reel-ans" id="reelAns" hidden><span>The answer</span><b id="reelVal"></b></div>
+      </div>
+      <div class="reel-ask" id="reelAsk" hidden><span>What is your guess?</span><b id="reelCount">5</b></div>
+      <p class="reel-foot" id="reelFoot" hidden>A new puzzle every day</p>
+    </div>
+    <div class="reel-ctl" id="reelCtl">
+      <button type="button" id="reelAgain">Replay</button>
+      <button type="button" id="reelClose">Close</button>
+    </div>
+  </div>
+
+  <dialog id="passDlg" aria-labelledby="passTitle">
+    <div class="pass">
+      <h2 id="passTitle">Season Pass</h2>
+      <p>The daily puzzle stays free. The pass is for people who want more than one a day.</p>
+      <div class="cols">
+        <div class="col">
+          <h3>Free</h3>
+          <ul><li>Today's puzzle</li><li>Yesterday's puzzle</li><li>3 practice drills a day</li><li>Streak and rating</li></ul>
+        </div>
+        <div class="col hot">
+          <h3>Season Pass</h3>
+          <ul><li>Every past puzzle</li><li>Unlimited drills in all 10 ideas</li><li>Your scores broken down by idea</li></ul>
+          <p class="price">$6 a month or $48 a year</p>
+        </div>
+      </div>
+      <p class="proto"><b>Beta.</b> Payments are not connected yet and the price is a proposal. Use the switch to try the pass-holder side for free.</p>
+      <div class="setting">
+        <div><h3>Preview as a pass holder</h3><p>Unlocks the archive, drills and breakdown on this device.</p></div>
+        <button type="button" class="switch" id="memberSw" role="switch" aria-checked="false" aria-label="Preview as a pass holder"></button>
+      </div>
+      <button type="button" class="primary" id="passClose">Done</button>
+    </div>
+  </dialog>
+</div>
+
+<script>
+/* Second Guess — game engine (no DOM). Loaded in the page and in Node tests. */
+(function (root) {
+'use strict';
+
+/* ------------------------------------------------------------------ RNG */
+function makeRng(seed) {
+  let a = (seed >>> 0) || 0x9e3779b9;
+  function u() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const R = {
+    u,
+    int: (n) => Math.floor(u() * n),
+    flip: (p) => u() < p,
+    die: () => 1 + Math.floor(u() * 6),
+    exp: (mean) => -mean * Math.log(1 - u()),
+    perm(n) {
+      const p = new Array(n);
+      for (let i = 0; i < n; i++) p[i] = i;
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(u() * (i + 1));
+        const t = p[i]; p[i] = p[j]; p[j] = t;
+      }
+      return p;
+    },
+    /* k distinct integers from 0..n-1, in random order */
+    sample(k, n) {
+      const out = [];
+      while (out.length < k) {
+        const v = Math.floor(u() * n);
+        if (out.indexOf(v) < 0) out.push(v);
+      }
+      return out;
+    },
+    pick: (arr) => arr[Math.floor(u() * arr.length)],
+  };
+  return R;
+}
+function hash32(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/* ----------------------------------------------------------- exact math */
+function comb(n, k) {
+  if (k < 0 || k > n) return 0;
+  k = Math.min(k, n - k);
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = r * (n - k + i) / i;
+  return r;
+}
+function binomPmf(n, k, p) { return comb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k); }
+function binomGE(n, k, p) { let s = 0; for (let j = Math.max(0, k); j <= n; j++) s += binomPmf(n, j, p); return s; }
+function noClash(n, d) { let r = 1; for (let i = 0; i < n; i++) r *= (d - i) / d; return Math.max(0, r); }
+function hyperNone(N, K, n) { /* P(no marked item among n drawn from N with K marked) */
+  let r = 1; for (let i = 0; i < n; i++) r *= (N - K - i) / (N - i); return Math.max(0, r);
+}
+function runAtLeast(n, k, p) { /* P(run of >= k successes within n trials) */
+  let st = new Array(k).fill(0); st[0] = 1; let done = 0; const q = 1 - p;
+  for (let t = 0; t < n; t++) {
+    const nx = new Array(k).fill(0);
+    for (let r = 0; r < k; r++) {
+      const pr = st[r]; if (!pr) continue;
+      nx[0] += pr * q;
+      if (r + 1 === k) done += pr * p; else nx[r + 1] += pr * p;
+    }
+    st = nx;
+  }
+  return done;
+}
+function runEither(n, k) { /* P(run of >= k identical outcomes within n fair flips) */
+  let st = new Array(k).fill(0); st[1] = 1; let done = 0;
+  for (let t = 0; t < n - 1; t++) {
+    const nx = new Array(k).fill(0);
+    for (let r = 1; r < k; r++) {
+      const pr = st[r]; if (!pr) continue;
+      nx[1] += pr / 2;
+      if (r + 1 === k) done += pr / 2; else nx[r + 1] += pr / 2;
+    }
+    st = nx;
+  }
+  return done;
+}
+function ruin(a, b, p) { /* P(reach b before 0 from a), win prob p per unit step */
+  if (Math.abs(p - 0.5) < 1e-12) return a / b;
+  const r = (1 - p) / p;
+  return (1 - Math.pow(r, a)) / (1 - Math.pow(r, b));
+}
+function tennisGame(p) {
+  const q = 1 - p, deuce = p * p / (1 - 2 * p * q);
+  return Math.pow(p, 4) * (1 + 4 * q + 10 * q * q) + 20 * Math.pow(p, 3) * Math.pow(q, 3) * deuce;
+}
+function seriesWin(games, p) { /* best-of-`games` */
+  const need = (games + 1) / 2; let s = 0;
+  for (let k = 0; k < need; k++) s += comb(need - 1 + k, k) * Math.pow(p, need) * Math.pow(1 - p, k);
+  return s;
+}
+function couponDone(m, n) { let s = 0; for (let k = 0; k <= m; k++) s += (k % 2 ? -1 : 1) * comb(m, k) * Math.pow((m - k) / m, n); return s; }
+function secretary(n, r) { let s = 0; for (let j = r + 1; j <= n; j++) s += (1 / n) * (r / (j - 1)); return s; }
+function fixedPointSome(n) { let s = 0, f = 1; for (let k = 0; k <= n; k++) { if (k) f *= k; s += (k % 2 ? -1 : 1) / f; } return 1 - s; }
+function harmonicTail(a, b) { let s = 0; for (let j = a; j <= b; j++) s += 1 / j; return s; }
+/* Penney's game: P(pattern B appears before pattern A), strings of H/T, via Conway leading numbers */
+function conway(x, y) { let v = 0; const n = x.length; for (let i = 0; i < n; i++) { if (x.slice(i) === y.slice(0, n - i)) v += Math.pow(2, n - i - 1); } return v; }
+function penneyB(a, b) { const oa = conway(a, a) - conway(a, b), ob = conway(b, b) - conway(b, a); return oa / (oa + ob); }
+function betFractionLoss(n, p, f) { /* P(end below start) betting fraction f at even money */
+  let s = 0;
+  for (let k = 0; k <= n; k++) {
+    const logw = k * Math.log(1 + f) + (n - k) * Math.log(1 - f);
+    if (logw < -1e-12) s += binomPmf(n, k, p);
+  }
+  return s;
+}
+
+/* -------------------------------------------------------------- wording */
+const RANK_PL = ['aces', '2s', '3s', '4s', '5s', '6s', '7s', '8s', '9s', '10s', 'jacks', 'queens', 'kings'];
+const pct = (x, d) => (x * 100).toFixed(d == null ? 1 : d) + '%';
+const num = (x) => x.toLocaleString('en-US');
+function countFlips(R, n, p) { let c = 0; for (let i = 0; i < n; i++) if (R.u() < p) c++; return c; }
+function anyClash(R, n, d) { const seen = new Uint8Array(d); for (let i = 0; i < n; i++) { const v = R.int(d); if (seen[v]) return true; seen[v] = 1; } return false; }
+function headsRun(R, n, k, p) { let run = 0; for (let i = 0; i < n; i++) { if (R.u() < p) { if (++run >= k) return true; } else run = 0; } return false; }
+function eitherRun(R, n, k) { let run = 0, last = -1; for (let i = 0; i < n; i++) { const f = R.u() < 0.5 ? 1 : 0; if (f === last) run++; else { run = 1; last = f; } if (run >= k) return true; } return false; }
+
+/* ------------------------------------------------------------- concepts */
+const CONCEPTS = [
+  { key: 'once', name: 'At least once', primer: 'The chance something happens at least once is 1 minus the chance it never happens. Multiply the misses together, then subtract.' },
+  { key: 'clash', name: 'Coincidences', primer: 'Matches are about pairs, and pairs pile up fast. Work out the chance that everything is different, then flip it.' },
+  { key: 'draw', name: 'Cards and raffles', primer: 'Every card or ticket you draw changes what is left. Multiply the shrinking fractions, or count the hands.' },
+  { key: 'streak', name: 'Streaks', primer: 'Random sequences are streakier than they look. A long run has many places to start.' },
+  { key: 'edge', name: 'Averages and swings', primer: 'Find the average, then ask how far results swing around it. Small edges grow with repetition, and exact ties are rare.' },
+  { key: 'flip', name: 'Base rates', primer: 'When evidence arrives, start from how common the thing was to begin with. Count everyone who would show the same evidence.' },
+  { key: 'wait', name: 'Waiting and collecting', primer: 'Waits are lopsided: usually short, sometimes very long. The last item of a set costs the most.' },
+  { key: 'walk', name: 'Bankrolls and random walks', primer: 'Something that moves one step at a time wanders further than you expect, and an unfair step compounds.' },
+  { key: 'geo', name: 'Shapes and space', primer: 'Turn random points into a picture. The chance is the share of the picture where the thing happens.' },
+  { key: 'trick', name: 'Hidden shortcuts', primer: 'Some puzzles hide a shortcut: a symmetry, a loop, a stopping rule. Look for what really decides the outcome.' },
+];
+const CONCEPT = {}; CONCEPTS.forEach((c) => { CONCEPT[c.key] = c; });
+
+/* --------------------------------------------------- curated daily bank */
+/* x = exact chance in percent. sim(R, o) runs the story once and returns true if the event happened;
+   when o is passed it may set o.note to a one-line account of that run. */
+const BANK = [
+  { id: 'one-six', c: 'once', lvl: 1, name: 'One six in four rolls',
+    q: 'Roll one die four times. What is the chance you see at least one six?',
+    yes: 'A six', no: 'No six', x: (1 - Math.pow(5 / 6, 4)) * 100,
+    sim(R, o) { const r = [R.die(), R.die(), R.die(), R.die()]; if (o) o.note = 'Rolled ' + r.join(' '); return r.indexOf(6) >= 0; },
+    why: 'One roll misses the six 5 times in 6. Four misses in a row: (5/6)⁴ ≈ 48.2%. So at least one six shows up 51.8% of the time. Gamblers in the 1600s made steady money offering even odds on this bet.' },
+
+  { id: 'short-straw', c: 'trick', lvl: 1, name: 'The last straw',
+    q: 'You and four friends draw straws, one after another. One of the five straws is short. You draw last. What is the chance you end up with the short straw?',
+    yes: 'Short straw', no: 'Long straw', x: 20,
+    sim(R, o) { const order = R.perm(5); const who = order.indexOf(0); if (o) o.note = 'Short straw went to draw ' + (who + 1); return who === 4; },
+    why: 'It feels as if going last should matter. It does not. The short straw is equally likely to come out on any of the five draws, so yours is short 1 time in 5. First, third or last, the chance is the same.' },
+
+  { id: 'class-birthday', c: 'clash', lvl: 2, name: 'Thirty birthdays',
+    q: 'A class has 30 students. What is the chance at least two of them share a birthday? (Ignore leap years.)',
+    yes: 'Shared birthday', no: 'All different', x: (1 - noClash(30, 365)) * 100,
+    sim(R, o) { const seen = new Uint8Array(365); for (let i = 0; i < 30; i++) { const d = R.int(365); if (seen[d]) { if (o) o.note = 'Student ' + (i + 1) + ' matches someone on day ' + (d + 1); return true; } seen[d] = 1; } if (o) o.note = '30 different days'; return false; },
+    why: 'Count pairs, not people. Thirty students make 435 different pairs, and each pair matches 1 time in 365. With that many chances a match is the likely outcome: 70.6%.' },
+
+  { id: 'flood-zone', c: 'once', lvl: 1, name: 'The 100-year flood',
+    q: 'A house sits in a "100-year flood" zone: a 1% chance of flooding in any given year. What is the chance it floods at least once during a 30-year mortgage?',
+    yes: 'Flooded', no: 'Stayed dry', x: (1 - Math.pow(0.99, 30)) * 100,
+    sim(R, o) { for (let y = 1; y <= 30; y++) if (R.u() < 0.01) { if (o) o.note = 'Flood in year ' + y; return true; } if (o) o.note = '30 dry years'; return false; },
+    why: '"100-year flood" means a 1% chance every year, not one flood per century. Thirty dry years in a row: 0.99³⁰ ≈ 74%. So the house floods at least once 26% of the time, about 1 mortgage in 4.' },
+
+  { id: 'medical-test', c: 'flip', lvl: 3, name: 'The positive test',
+    q: 'A disease affects 1 person in 100. The test catches 95% of real cases and wrongly flags 5% of healthy people. You test positive. What is the chance you actually have the disease?',
+    yes: 'Really sick', no: 'False alarm', x: (0.01 * 0.95) / (0.01 * 0.95 + 0.99 * 0.05) * 100,
+    sim(R, o) { for (;;) { const sick = R.u() < 0.01; const pos = sick ? R.u() < 0.95 : R.u() < 0.05; if (pos) { if (o) o.note = sick ? 'A positive test, and really sick' : 'A positive test on a healthy person'; return sick; } } },
+    why: 'Picture 10,000 people. 100 are sick, and 95 of them test positive. 9,900 are healthy, and 5% of them, 495 people, test positive too. You are one of 590 positives, and only 95 of those are sick: 16.1%. Each run here picks one random person who tested positive.' },
+
+  { id: 'best-of-seven', c: 'edge', lvl: 2, name: 'Best of seven',
+    q: 'Your team beats its rival in 60% of single games. What is the chance your team wins a best-of-seven series?',
+    yes: 'Won the series', no: 'Lost the series', x: seriesWin(7, 0.6) * 100,
+    sim(R, o) { let a = 0, b = 0; while (a < 4 && b < 4) { if (R.u() < 0.6) a++; else b++; } if (o) o.note = 'Series ended ' + a + '–' + b; return a === 4; },
+    why: 'A 60% edge per game grows over a series, because one lucky game rarely decides it. The stronger team wins 71% of the time. That still leaves the weaker team taking 29% of series, which is why playoff upsets are so common.' },
+
+  { id: 'pin-repeat', c: 'clash', lvl: 2, name: 'The repeating PIN',
+    q: 'A bank assigns you a random 4-digit PIN. What is the chance it has at least one repeated digit (like 4741 or 0220)?',
+    yes: 'Repeats a digit', no: 'Four different', x: (1 - noClash(4, 10)) * 100,
+    sim(R, o) { const d = [R.int(10), R.int(10), R.int(10), R.int(10)]; if (o) o.note = 'PIN ' + d.join(''); return new Set(d).size < 4; },
+    why: 'For all four digits to differ: 10/10 × 9/10 × 8/10 × 7/10 = 50.4%. So just under half of all PINs repeat a digit. Four picks from ten options collide far more often than "4 out of 10" suggests.' },
+
+  { id: 'sleepwalker', c: 'walk', lvl: 2, name: 'The sleepwalker',
+    q: 'A sleepwalker takes 10 steps along a hallway. Each step goes left or right, decided by a coin flip. What is the chance she ends exactly where she started?',
+    yes: 'Back at the start', no: 'Somewhere else', x: comb(10, 5) / 1024 * 100,
+    sim(R, o) { let pos = 0; for (let i = 0; i < 10; i++) pos += R.u() < 0.5 ? 1 : -1; if (o) o.note = pos === 0 ? 'Ended at the start' : 'Ended ' + Math.abs(pos) + ' steps ' + (pos > 0 ? 'right' : 'left'); return pos === 0; },
+    why: 'She ends where she began only if exactly 5 of the 10 steps go left. That covers 252 of the 1,024 equally likely paths: 24.6%. The most likely single outcome is still unlikely.' },
+
+  { id: 'secret-santa', c: 'clash', lvl: 3, name: 'Secret Santa',
+    q: 'Ten coworkers put their names in a hat and each draws one for Secret Santa. What is the chance at least one person draws their own name?',
+    yes: 'Someone drew themselves', no: 'Clean draw', x: fixedPointSome(10) * 100,
+    sim(R, o) { const p = R.perm(10); let c = 0; for (let i = 0; i < 10; i++) if (p[i] === i) c++; if (o) o.note = c ? c + (c === 1 ? ' person' : ' people') + ' drew their own name' : 'Nobody drew their own name'; return c > 0; },
+    why: 'Each person draws their own name 1 time in 10, and there are 10 people, so on average exactly one person does. "One on average" leaves room for none: that happens 36.8% of the time, almost regardless of group size. Someone draws themselves 63.2% of the time.' },
+
+  { id: 'bet-half', c: 'walk', lvl: 3, name: 'Betting half',
+    q: 'You have a coin that lands your way 60% of the time. Each flip, you bet half of whatever money you have, at even odds. After 20 flips, what is the chance you have less money than you started with?',
+    yes: 'Lost money', no: 'Came out ahead', x: betFractionLoss(20, 0.6, 0.5) * 100,
+    sim(R, o) { let m = 1, w = 0; for (let i = 0; i < 20; i++) { if (R.u() < 0.6) { m *= 1.5; w++; } else m *= 0.5; } if (o) o.note = w + ' wins of 20: $100 became $' + (m * 100 < 10 ? (m * 100).toFixed(2) : num(Math.round(m * 100))); return m < 1; },
+    why: 'A win multiplies your money by 1.5 and a loss by 0.5. One of each leaves you with 75% of what you had, so you need at least 13 wins out of 20 to come out ahead. Even with a 60% coin that happens less than half the time. A great bet, sized too big, loses money.' },
+
+  { id: 'deck-neighbors', c: 'clash', lvl: 3, name: 'Neighbors in the deck',
+    q: 'Shuffle a standard 52-card deck. What is the chance that somewhere in it, two cards of the same rank sit right next to each other (two kings, two 7s, and so on)?',
+    yes: 'Matching neighbors', no: 'No match', x: 95.45237176689056,
+    sim(R, o) { const d = R.perm(52); for (let i = 0; i < 51; i++) { if (d[i] % 13 === d[i + 1] % 13) { if (o) o.note = 'Two ' + RANK_PL[d[i] % 13] + ' at cards ' + (i + 1) + ' and ' + (i + 2); return true; } } if (o) o.note = 'No neighbors match'; return false; },
+    why: 'A deck has 51 pairs of neighboring cards. Each pair matches in rank 3 times in 51, so a shuffle holds about 3 matching pairs on average. Getting none is like missing a 1-in-17 shot 51 times running: about 4.5%. Deal out any shuffled deck and you will almost always find one.' },
+
+  { id: 'last-seat', c: 'trick', lvl: 4, name: 'The last seat',
+    q: '100 passengers board a full 100-seat plane one by one. The first has lost her boarding pass and sits in a random seat. Everyone after takes their own seat if it is free, and otherwise a random free seat. What is the chance the last passenger gets their own seat?',
+    yes: 'Own seat', no: 'Wrong seat', x: 50,
+    sim(R, o) { const n = 100, taken = new Uint8Array(n); taken[R.int(n)] = 1; let bumped = 0;
+      for (let i = 1; i < n - 1; i++) { if (!taken[i]) { taken[i] = 1; continue; } bumped++; let k = R.int(n - i); for (let s = 0; s < n; s++) { if (!taken[s]) { if (k === 0) { taken[s] = 1; break; } k--; } } }
+      const ok = !taken[n - 1]; if (o) o.note = bumped + ' passengers found their seat taken along the way'; return ok; },
+    why: 'Only two seats ever matter: the first passenger\'s own seat and the last passenger\'s. The moment anyone picks one of those two at random, the question is settled, and they are always equally likely to be picked. Everything in between is noise.' },
+
+  { id: 'loot-box', c: 'once', lvl: 1, name: 'A hundred loot boxes',
+    q: 'A game drops a legendary item from 1% of loot boxes. You open 100 boxes. What is the chance you get at least one legendary?',
+    yes: 'Got a legendary', no: 'Nothing', x: (1 - Math.pow(0.99, 100)) * 100,
+    sim(R, o) { for (let b = 1; b <= 100; b++) if (R.u() < 0.01) { if (o) o.note = 'First legendary in box ' + b; return true; } if (o) o.note = '100 boxes, no legendary'; return false; },
+    why: 'Each box is a dud 99% of the time. A hundred duds in a row: 0.99¹⁰⁰ ≈ 36.6%. So more than a third of players open all 100 boxes and get nothing. A 1-in-100 chance tried 100 times is far from a sure thing.' },
+
+  { id: 'your-birthday', c: 'once', lvl: 2, name: 'Your birthday twin',
+    q: 'You are at a party with 50 other guests. What is the chance at least one of them shares your birthday?',
+    yes: 'Found a twin', no: 'No twin', x: (1 - Math.pow(364 / 365, 50)) * 100,
+    sim(R, o) { const mine = R.int(365); let c = 0; for (let i = 0; i < 50; i++) if (R.int(365) === mine) c++; if (o) o.note = c ? c + ' guest' + (c > 1 ? 's share' : ' shares') + ' your birthday' : 'Nobody shares your birthday'; return c > 0; },
+    why: 'This is not the famous birthday puzzle. That one asks whether any two people match. Here everyone has to match you, which gives only 50 chances at 1 in 365. The chance none of them hits is (364/365)⁵⁰ ≈ 87.2%.' },
+
+  { id: 'shuffle-play', c: 'draw', lvl: 2, name: 'Shuffle is not broken',
+    q: 'A 10-song playlist has 3 songs by the same artist. You hit shuffle. What is the chance at least two of those three songs play back to back?',
+    yes: 'Back to back', no: 'Spread out', x: (1 - comb(8, 3) / comb(10, 3)) * 100,
+    sim(R, o) { const p = R.perm(10); let hit = false; for (let i = 0; i < 9; i++) if (p[i] < 3 && p[i + 1] < 3) hit = true; if (o) { const pos = []; p.forEach((s, i) => { if (s < 3) pos.push(i + 1); }); o.note = 'The three songs played at spots ' + pos.join(', '); } return hit; },
+    why: 'The three songs stay apart only if their positions have gaps between them: 56 of the 120 possible sets of positions, or 46.7%. More often than not a true shuffle plays two of them back to back. That is why shuffle feels rigged, and why some music apps make it deliberately less random.' },
+
+  { id: 'cab-witness', c: 'flip', lvl: 3, name: 'The blue cab',
+    q: 'A cab is involved in a hit-and-run at night. 85% of the city\'s cabs are green and 15% are blue. A witness says the cab was blue, and tests show this witness names the right color 80% of the time. What is the chance the cab really was blue?',
+    yes: 'Really blue', no: 'Actually green', x: (0.15 * 0.8) / (0.15 * 0.8 + 0.85 * 0.2) * 100,
+    sim(R, o) { for (;;) { const blue = R.u() < 0.15; const saysBlue = blue ? R.u() < 0.8 : R.u() < 0.2; if (saysBlue) { if (o) o.note = blue ? 'Witness said blue, cab was blue' : 'Witness said blue, cab was green'; return blue; } } },
+    why: 'Take 100 cabs: 15 blue, 85 green. The witness would call 12 of the blue cabs blue, and would also call 17 of the green cabs blue. Of those 29 "blue" reports, only 12 are right: 41.4%. Even a good witness loses to a lopsided starting point.' },
+
+  { id: 'long-streak', c: 'streak', lvl: 3, name: 'A streak of six',
+    q: 'Flip a fair coin 100 times. What is the chance of at least one streak of 6 or more identical results in a row (all heads or all tails)?',
+    yes: 'Streak of 6+', no: 'No long streak', x: runEither(100, 6) * 100,
+    sim(R, o) { let run = 0, last = -1, best = 0; for (let i = 0; i < 100; i++) { const f = R.u() < 0.5 ? 1 : 0; if (f === last) run++; else { run = 1; last = f; } if (run > best) best = run; } if (o) o.note = 'Longest streak: ' + best; return best >= 6; },
+    why: 'A run of six looks rigged, but 100 flips offer 95 places for one to start. At least one shows up 80.7% of the time. When people invent "random" coin flips they almost never write a run this long, which is how fakes get caught.' },
+
+  { id: 'cereal-toys', c: 'wait', lvl: 3, name: 'Six toys, twelve boxes',
+    q: 'A cereal brand hides one of 6 different toys in each box, all equally likely. You buy 12 boxes. What is the chance you complete the set?',
+    yes: 'Full set', no: 'Missing some', x: couponDone(6, 12) * 100,
+    sim(R, o) { let m = 0; for (let i = 0; i < 12; i++) m |= 1 << R.int(6); let c = 0; for (let b = 0; b < 6; b++) if (m >> b & 1) c++; if (o) o.note = 'Collected ' + c + ' of 6 toys'; return m === 63; },
+    why: 'The first few toys come quickly. The last one is the problem: once you own five, each box has only a 1-in-6 chance of being the one you need. A full set takes 14.7 boxes on average, so 12 boxes gets you there less than half the time: 43.8%.' },
+
+  { id: 'hundred-boxes', c: 'trick', lvl: 4, name: 'A hundred boxes',
+    q: '100 prisoners, numbered 1 to 100. A room has 100 numbered boxes, each hiding one prisoner\'s number at random. Each prisoner may open 50 boxes. All 100 must find their own number or everyone loses. Their plan: open the box with your own number, then the box whose number you find inside, and so on. What is the chance they all succeed?',
+    yes: 'All found', no: 'Someone failed', x: (1 - harmonicTail(51, 100)) * 100,
+    sim(R, o) { const p = R.perm(100), seen = new Uint8Array(100); let best = 0; for (let i = 0; i < 100; i++) { if (seen[i]) continue; let len = 0, j = i; while (!seen[j]) { seen[j] = 1; j = p[j]; len++; } if (len > best) best = len; } if (o) o.note = 'Longest loop of boxes: ' + best; return best <= 50; },
+    why: 'Following the numbers traces a loop, and each prisoner starts on the loop that contains their own number. Everyone succeeds if no loop is longer than 50 boxes. A random arrangement has such a long loop 68.8% of the time, so the plan works 31.2% of the time. Opening boxes at random would work about once in 10³⁰ tries.' },
+
+  { id: 'three-judges', c: 'edge', lvl: 1, name: 'Three judges',
+    q: 'Three judges each reach the correct verdict 70% of the time, independently. The majority decides. What is the chance the panel gets it right?',
+    yes: 'Right verdict', no: 'Wrong verdict', x: (Math.pow(0.7, 3) + 3 * 0.49 * 0.3) * 100,
+    sim(R, o) { const c = countFlips(R, 3, 0.7); if (o) o.note = c + ' of 3 judges were right'; return c >= 2; },
+    why: 'The panel is right when all three judges are (34.3%) or when exactly two are (44.1%). Together that is 78.4%, better than any single judge at 70%. Independent opinions cover for each other\'s mistakes.' },
+
+  { id: 'double-or-bust', c: 'walk', lvl: 3, name: 'Double or bust',
+    q: 'You have $10 and bet $1 at a time on a game you win 45% of the time. You keep going until you reach $20 or go broke. What is the chance you double your money?',
+    yes: 'Reached $20', no: 'Went broke', x: ruin(10, 20, 0.45) * 100,
+    sim(R, o) { let m = 10, n = 0; while (m > 0 && m < 20) { m += R.u() < 0.45 ? 1 : -1; n++; } if (o) o.note = (m === 20 ? 'Doubled up' : 'Broke') + ' after ' + n + ' bets'; return m === 20; },
+    why: 'At 45% the game leans only slightly against you. But doubling $10 in $1 steps takes a long time, and the small disadvantage grinds on every step. You make it just 11.9% of the time. One single $10 bet would have given you 45%.' },
+
+  { id: 'elevator', c: 'clash', lvl: 2, name: 'Five strangers, ten floors',
+    q: 'Five strangers step into an elevator on the ground floor of a building with 10 floors above. Each is headed to a random floor. What is the chance all five get off on different floors?',
+    yes: 'All different', no: 'Shared a floor', x: noClash(5, 10) * 100,
+    sim(R, o) { const f = []; for (let i = 0; i < 5; i++) f.push(1 + R.int(10)); if (o) o.note = 'Floors ' + f.join(', '); return new Set(f).size === 5; },
+    why: 'The second rider must avoid one floor, the third two, and so on: 9/10 × 8/10 × 7/10 × 6/10 ≈ 30.2%. Seven times in ten, at least two of the five get off together.' },
+
+  { id: 'pattern-race', c: 'trick', lvl: 4, name: 'The pattern race',
+    q: 'We flip a coin until one of two patterns turns up. Yours is Heads-Heads-Tails. Mine is Tails-Heads-Heads. What is the chance mine shows up first?',
+    yes: 'T-H-H first', no: 'H-H-T first', x: penneyB('HHT', 'THH') * 100,
+    sim(R, o) { let s = ''; for (;;) { s += R.u() < 0.5 ? 'H' : 'T'; const t = s.slice(-3); if (t === 'HHT' || t === 'THH') { if (o) o.note = (s.length > 12 ? '…' + s.slice(-12) : s); return t === 'THH'; } } },
+    why: 'Heads-Heads-Tails can only finish after two heads in a row. Unless the game opens with two heads, a tail has to come before that pair, and that tail plus the two heads spells Tails-Heads-Heads first. You win only when the first two flips are both heads: 1 time in 4.' },
+
+  { id: 'fifty-fifty', c: 'edge', lvl: 2, name: 'Exactly fifty heads',
+    q: 'Flip a fair coin 100 times. What is the chance of getting exactly 50 heads?',
+    yes: 'Exactly 50', no: 'Some other count', x: comb(100, 50) / Math.pow(2, 100) * 100,
+    sim(R, o) { const c = countFlips(R, 100, 0.5); if (o) o.note = c + ' heads'; return c === 50; },
+    why: 'Fifty is the single most likely count. But it competes with 49, 51, 48, 52 and many other counts that are nearly as likely. Exactly 50 comes up only 8% of the time. Expect "about half", almost never "exactly half".' },
+
+  { id: 'cafe-meet', c: 'geo', lvl: 3, name: 'Fifteen minutes at the café',
+    q: 'Two friends each arrive at a café at a random moment between noon and 1 pm. Each waits 15 minutes, then leaves. What is the chance they meet?',
+    yes: 'They met', no: 'Missed each other', x: (1 - 0.75 * 0.75) * 100,
+    sim(R, o) { const a = R.u() * 60, b = R.u() * 60; const t = (m) => '12:' + String(Math.floor(m)).padStart(2, '0'); if (o) o.note = 'Arrived ' + t(a) + ' and ' + t(b); return Math.abs(a - b) < 15; },
+    why: 'They miss when their arrival times differ by more than 15 minutes. Draw every pair of arrival times as a point in a square: the "miss" region is two corner triangles that together make a square three-quarters as wide. That is 9/16 of the area, so they meet 7/16 of the time: 43.75%.' },
+
+  { id: 'double-six', c: 'once', lvl: 2, name: 'The Chevalier\'s bet',
+    q: 'Roll a pair of dice 24 times. What is the chance of at least one double six?',
+    yes: 'Double six', no: 'No double six', x: (1 - Math.pow(35 / 36, 24)) * 100,
+    sim(R, o) { for (let i = 1; i <= 24; i++) if (R.die() === 6 && R.die() === 6) { if (o) o.note = 'Double six on roll ' + i; return true; } if (o) o.note = '24 rolls, no double six'; return false; },
+    why: 'It feels like the one-six-in-four-rolls bet: 24 tries at a 1-in-36 shot. But (35/36)²⁴ ≈ 50.9%, so double six appears only 49.1% of the time. The gap puzzled the gambler Chevalier de Méré, who took it to Pascal in 1654. The letters that followed founded probability theory.' },
+
+  { id: 'two-kids', c: 'flip', lvl: 3, name: 'At least one girl',
+    q: 'A family has two children. You learn that at least one of them is a girl. What is the chance both are girls?',
+    yes: 'Two girls', no: 'One of each', x: 100 / 3,
+    sim(R, o) { for (;;) { const a = R.u() < 0.5, b = R.u() < 0.5; if (a || b) { if (o) o.note = 'Older: ' + (a ? 'girl' : 'boy') + ', younger: ' + (b ? 'girl' : 'boy'); return a && b; } } },
+    why: 'Two children come in four equally likely orders: girl-girl, girl-boy, boy-girl, boy-boy. "At least one girl" rules out only boy-boy. Of the three orders left, one is girl-girl: 1 in 3. Each run here picks a random two-child family with at least one girl.' },
+
+  { id: 'tennis-game', c: 'edge', lvl: 3, name: 'The 55% player',
+    q: 'You win 55% of the points against your tennis rival. A game goes to the first player with 4 points and a 2-point lead. What is the chance you win a game?',
+    yes: 'Won the game', no: 'Lost the game', x: tennisGame(0.55) * 100,
+    sim(R, o) { let a = 0, b = 0; while (!((a >= 4 || b >= 4) && Math.abs(a - b) >= 2)) { if (R.u() < 0.55) a++; else b++; } if (o) o.note = 'Points ' + a + '–' + b; return a > b; },
+    why: 'Winning 55% of points looks like a thin edge. A game needs four points and a two-point lead, so the edge gets many chances to show. It becomes a 62.3% chance per game, and by the same logic a far bigger edge per set and per match.' },
+
+  { id: 'typos', c: 'once', lvl: 2, name: 'The clean page',
+    q: 'A 300-page book contains 300 typos, scattered at random. You open it to a random page. What is the chance that page has no typos?',
+    yes: 'Clean page', no: 'Has a typo', x: Math.pow(299 / 300, 300) * 100,
+    sim(R, o) { let c = 0; for (let i = 0; i < 300; i++) if (R.int(300) === 0) c++; if (o) o.note = c + ' typo' + (c === 1 ? '' : 's') + ' on your page'; return c === 0; },
+    why: 'Each typo lands on your page 1 time in 300, and there are 300 of them, so a page holds one typo on average. But typos fall independently: (299/300)³⁰⁰ ≈ 36.7% of pages get none, while others get two or three.' },
+
+  { id: 'sock-drawer', c: 'draw', lvl: 2, name: 'Socks in the dark',
+    q: 'A drawer holds 5 different pairs of socks, all loose. You grab 4 socks in the dark. What is the chance you are holding at least one matching pair?',
+    yes: 'Matching pair', no: 'Four odd socks', x: (1 - comb(5, 4) * 16 / comb(10, 4)) * 100,
+    sim(R, o) { const s = R.sample(4, 10).map((v) => v >> 1); const ok = new Set(s).size < 4; if (o) o.note = ok ? 'Found a pair' : 'Four socks, four colors'; return ok; },
+    why: 'For no pair, the four socks must come from four different pairs: choose the pairs (5 ways) and one sock from each (16 ways). That is 80 of 210 possible grabs, or 38.1%. You get a matching pair 61.9% of the time.' },
+
+  { id: 'four-doors', c: 'flip', lvl: 3, name: 'Monty\'s fourth door',
+    q: 'A game show has 4 doors: one car, three goats. You pick a door. The host, who knows where the car is, opens one of the other doors to show a goat. You then switch to one of the two remaining closed doors, chosen at random. What is the chance you win the car?',
+    yes: 'Car', no: 'Goat', x: 37.5,
+    sim(R, o) { const car = R.int(4), pick = R.int(4); const goats = [0, 1, 2, 3].filter((d) => d !== pick && d !== car); const opened = R.pick(goats); const rest = [0, 1, 2, 3].filter((d) => d !== pick && d !== opened); const sw = R.pick(rest); if (o) o.note = pick === car ? 'First pick was the car' : 'First pick was a goat'; return sw === car; },
+    why: 'Your first pick is right 1 time in 4. The other 3 times, the car is behind one of the two doors the host left closed, and you choose between them blindly: 3/4 × 1/2 = 37.5%. Sticking wins 25%, so switching still helps, only less than in the famous three-door game.' },
+
+  { id: 'hundred-bets', c: 'edge', lvl: 2, name: 'A hundred small bets',
+    q: 'A bet wins 55% of the time and pays even money. You make 100 separate $1 bets. What is the chance you finish ahead?',
+    yes: 'Finished ahead', no: 'Level or behind', x: binomGE(100, 51, 0.55) * 100,
+    sim(R, o) { const w = countFlips(R, 100, 0.55); const net = 2 * w - 100; if (o) o.note = w + ' wins: ' + (net >= 0 ? '+' : '−') + '$' + Math.abs(net); return w > 50; },
+    why: 'You expect 55 wins, and the typical swing around that is about 5. To finish level or behind you would need 50 wins or fewer, a full swing below average. That happens 18.3% of the time, so you finish ahead 81.7% of the time.' },
+
+  { id: 'spaghetti', c: 'geo', lvl: 3, name: 'The broken noodle',
+    q: 'Snap a dry spaghetti noodle at two random points along its length. What is the chance the three pieces can form a triangle?',
+    yes: 'Triangle', no: 'No triangle', x: 25,
+    sim(R, o) { const u = R.u(), v = R.u(), a = Math.min(u, v), b = Math.max(u, v); const p = [a, b - a, 1 - b]; if (o) o.note = 'Pieces: ' + p.map((x) => Math.round(x * 100) + '%').join(', '); return Math.max(p[0], p[1], p[2]) < 0.5; },
+    why: 'Three pieces make a triangle only if none is longer than the other two put together, which means no piece longer than half the noodle. Each of the three pieces is the too-long one a quarter of the time, and two pieces cannot both be too long. That leaves 1 − 3/4 = 25%.' },
+
+  { id: 'early-ace', c: 'draw', lvl: 2, name: 'The first ace',
+    q: 'Deal cards face up from a shuffled deck, one at a time. What is the chance an ace turns up within the first 10 cards?',
+    yes: 'Ace in first 10', no: 'No ace yet', x: (1 - hyperNone(52, 4, 10)) * 100,
+    sim(R, o) { const d = R.perm(52); let first = 0; for (let i = 0; i < 52; i++) if (d[i] % 13 === 0) { first = i + 1; break; } if (o) o.note = 'First ace was card ' + first; return first <= 10; },
+    why: 'Flip the question: what is the chance the first ten cards hold no ace? All four aces must sit among the other 42 positions, which happens 41.3% of the time. So an ace appears in the first ten cards 58.7% of the time. On average the first ace is card 10.6.' },
+
+  { id: 'doubling-up', c: 'walk', lvl: 3, name: 'Doubling up',
+    q: 'A fair coin, even-money bets. Your system: bet $1. After a loss, double the bet. After a win you are up $1, so go back to $1. You stop when you have won $20, or when you lose six in a row (a $63 wipeout). What is the chance you walk away with the $20?',
+    yes: 'Won $20', no: 'Wiped out', x: Math.pow(63 / 64, 20) * 100,
+    sim(R, o) { for (let c = 0; c < 20; c++) { let lost = 0; while (lost < 6 && R.u() >= 0.5) lost++; if (lost === 6) { if (o) o.note = 'Six losses in a row after winning $' + c; return false; } } if (o) o.note = 'Twenty $1 wins, no wipeout'; return true; },
+    why: 'Each round wins $1 unless you lose six flips in a row, which happens 1 time in 64. Banking $20 means surviving 20 rounds: (63/64)²⁰ ≈ 73%. The other 27% of the time you lose $63, less whatever you had won. Average it out and the system makes exactly nothing.' },
+
+  { id: 'weekday', c: 'clash', lvl: 1, name: 'Born on a Tuesday',
+    q: 'Six coworkers compare birthdays. What is the chance at least two of them were born on the same day of the week?',
+    yes: 'Shared weekday', no: 'All different', x: (1 - noClash(6, 7)) * 100,
+    sim(R, o) { const ok = anyClash(R, 6, 7); if (o) o.note = ok ? 'Two share a weekday' : 'Six different weekdays'; return ok; },
+    why: 'Six people, seven weekdays. All six different: 6/7 × 5/7 × 4/7 × 3/7 × 2/7 ≈ 4.3%. A shared weekday is close to certain: 95.7%.' },
+
+  { id: 'bus-wait', c: 'wait', lvl: 4, name: 'Waiting for the bus',
+    q: 'Buses on your route come every 10 minutes on average, but at completely random times, with no schedule. You walk up to the stop at a random moment. What is the chance you wait more than 10 minutes?',
+    yes: 'Waited 10+ min', no: 'Under 10 min', x: Math.exp(-1) * 100,
+    sim(R, o) { const T = R.u() * 100; let t = 0; for (;;) { t += R.exp(10); if (t > T) { const w = t - T; if (o) o.note = 'Waited ' + w.toFixed(1) + ' minutes'; return w > 10; } } },
+    why: 'If buses came exactly every 10 minutes you would never wait more than 10. Random arrivals bunch up and leave long gaps, and you are more likely to turn up during a long gap because long gaps fill more of the day. Your wait tops 10 minutes 36.8% of the time, and your average wait is the full 10 minutes, not 5.' },
+
+  { id: 'five-cards-pair', c: 'draw', lvl: 2, name: 'Any pair',
+    q: 'You are dealt 5 cards from a shuffled deck. What is the chance at least two of them have the same rank?',
+    yes: 'Pair or better', no: 'Five different ranks', x: (1 - comb(13, 5) * 1024 / comb(52, 5)) * 100,
+    sim(R, o) { const r = R.sample(5, 52).map((c) => c % 13); const ok = new Set(r).size < 5; if (o) o.note = ok ? 'Matched ranks' : 'Five different ranks'; return ok; },
+    why: 'For five cards to all differ in rank, each new card must dodge the ranks already out: 48/51 × 44/50 × 40/49 × 36/48 ≈ 50.7%. A hand holds at least a pair 49.3% of the time, very nearly a coin flip.' },
+
+  { id: 'game-seven', c: 'edge', lvl: 2, name: 'Game seven',
+    q: 'Two evenly matched teams play a best-of-seven series. What is the chance it goes all the way to a seventh game?',
+    yes: 'Went to game 7', no: 'Ended early', x: comb(6, 3) / 64 * 100,
+    sim(R, o) { let a = 0, b = 0; while (a < 4 && b < 4) { if (R.u() < 0.5) a++; else b++; } if (o) o.note = 'Series ended 4–' + Math.min(a, b); return a + b === 7; },
+    why: 'A series reaches game 7 only if the first six games split 3–3. For even teams that is 20 of the 64 equally likely ways six games can go: 31.25%.' },
+
+  { id: 'rocket', c: 'once', lvl: 1, name: 'Twenty parts',
+    q: 'A rocket has 20 critical parts. Each works 99% of the time, independently, and all 20 must work. What is the chance of a clean launch?',
+    yes: 'Clean launch', no: 'A part failed', x: Math.pow(0.99, 20) * 100,
+    sim(R, o) { let bad = 0; for (let i = 0; i < 20; i++) if (R.u() >= 0.99) bad++; if (o) o.note = bad ? bad + ' part' + (bad > 1 ? 's' : '') + ' failed' : 'All 20 parts worked'; return bad === 0; },
+    why: 'Each part works 99% of the time, but all twenty must work at once: 0.99²⁰ ≈ 81.8%. Nearly one launch in five has a critical failure. Reliability multiplies, so a complex system needs parts far better than the system has to be.' },
+
+  { id: 'ten-dates', c: 'trick', lvl: 4, name: 'Ten first dates',
+    q: 'You will meet 10 potential partners in random order, and you cannot go back to one you passed on. Your rule: pass on the first 3 no matter what, then commit to the first person better than all before. What is the chance you end up with the very best of the 10?',
+    yes: 'Got the best', no: 'Settled for less', x: secretary(10, 3) * 100,
+    sim(R, o) { const v = R.perm(10); const bench = Math.max(v[0], v[1], v[2]); let chosen = v[9]; for (let i = 3; i < 10; i++) if (v[i] > bench) { chosen = v[i]; break; } if (o) o.note = 'Ended up with number ' + (10 - chosen) + ' of 10'; return chosen === 9; },
+    why: 'You fail if the best match is among the first three (30%), or if someone good but not best comes along before the best one does. Working through the cases gives 39.9%, close to the most any strategy can manage. The famous rule: let the first 37% go by, then take the next one who beats them all.' },
+
+  { id: 'four-kids', c: 'edge', lvl: 2, name: 'Two and two',
+    q: 'A family has 4 children. What is the chance of exactly 2 boys and 2 girls?',
+    yes: 'Two and two', no: 'Lopsided', x: 37.5,
+    sim(R, o) { const g = countFlips(R, 4, 0.5); if (o) o.note = g + ' girl' + (g === 1 ? '' : 's') + ', ' + (4 - g) + ' boy' + (g === 3 ? '' : 's'); return g === 2; },
+    why: 'Four children come in 16 equally likely boy-girl orders. Six of them are two-and-two: 37.5%. A 3–1 split in either direction covers eight orders, so a lopsided family is more likely than a balanced one.' },
+
+  { id: 'overbooked', c: 'edge', lvl: 3, name: 'The overbooked flight',
+    q: 'An airline sells 105 tickets for a flight with 100 seats. Each ticket holder shows up 95% of the time, independently. What is the chance more people show up than there are seats?',
+    yes: 'Too many showed', no: 'Everyone fits', x: binomGE(105, 101, 0.95) * 100,
+    sim(R, o) { const c = countFlips(R, 105, 0.95); if (o) o.note = c + ' passengers showed up'; return c > 100; },
+    why: 'On average 99.75 of the 105 ticket holders show up, just under the 100 seats. The count typically swings by about 2 either way, so going over is common: 39.2%. The airline is betting on an average and paying out on the swings.' },
+
+  { id: 'carnival-dice', c: 'once', lvl: 1, name: 'The carnival booth',
+    q: 'A carnival game: you bet on the number 6. Three dice are rolled, and you win if at least one shows your number. What is the chance you win?',
+    yes: 'Your number', no: 'Missed', x: (1 - Math.pow(5 / 6, 3)) * 100,
+    sim(R, o) { const r = [R.die(), R.die(), R.die()]; if (o) o.note = 'Rolled ' + r.join(' '); return r.indexOf(6) >= 0; },
+    why: 'Three dice, three chances at 1 in 6. That sounds like a coin flip, and it is not: (5/6)³ ≈ 57.9% of rolls miss your number completely. You win 42.1% of the time. This is the old carnival game Chuck-a-luck, and the booth always came out ahead.' },
+
+  { id: 'circle-center', c: 'geo', lvl: 4, name: 'Three points on a circle',
+    q: 'Pick three random points on a circle and join them into a triangle. What is the chance the triangle contains the center of the circle?',
+    yes: 'Center inside', no: 'Center outside', x: 25,
+    sim(R, o) { const a = [R.u(), R.u(), R.u()].sort((x, y) => x - y); const g = Math.max(a[1] - a[0], a[2] - a[1], 1 - a[2] + a[0]); if (o) o.note = 'Biggest empty arc: ' + Math.round(g * 360) + '°'; return g < 0.5; },
+    why: 'The triangle misses the center exactly when all three points fit inside one half of the circle. That happens 3 times in 4. So the center lands inside the triangle only 25% of the time.' },
+
+  { id: 'zodiac', c: 'clash', lvl: 2, name: 'Five star signs',
+    q: 'Five people sit down to dinner. What is the chance at least two of them share a zodiac sign? (Treat the 12 signs as equally likely.)',
+    yes: 'Shared sign', no: 'All different', x: (1 - noClash(5, 12)) * 100,
+    sim(R, o) { const ok = anyClash(R, 5, 12); if (o) o.note = ok ? 'Two share a sign' : 'Five different signs'; return ok; },
+    why: 'All five signs different: 11/12 × 10/12 × 9/12 × 8/12 ≈ 38.2%. So at a table of five, two people share a sign 61.8% of the time. With only 12 options, collisions arrive early.' },
+
+  { id: 'four-heads', c: 'streak', lvl: 3, name: 'Four heads in a row',
+    q: 'Flip a fair coin 20 times. What is the chance of at least one run of 4 or more heads in a row?',
+    yes: 'Run of 4+ heads', no: 'No such run', x: runAtLeast(20, 4, 0.5) * 100,
+    sim(R, o) { let run = 0, best = 0; for (let i = 0; i < 20; i++) { if (R.u() < 0.5) { run++; if (run > best) best = run; } else run = 0; } if (o) o.note = 'Longest run of heads: ' + best; return best >= 4; },
+    why: 'Twenty flips hold 17 places where a run of four could start, and the runs overlap in messy ways, so intuition has little to hold on to. The exact count gives 47.8%. Streaks like this are normal in random data, which is why they prove so little.' },
+
+  { id: 'raffle', c: 'draw', lvl: 2, name: 'Ten tickets',
+    q: 'A raffle sells 100 tickets and draws 3 different winners. You hold 10 tickets. What is the chance you win at least one prize?',
+    yes: 'Won a prize', no: 'Won nothing', x: (1 - hyperNone(100, 10, 3)) * 100,
+    sim(R, o) { const w = R.sample(3, 100).filter((t) => t < 10).length; if (o) o.note = w ? 'You won ' + w + ' prize' + (w > 1 ? 's' : '') : 'No winning ticket'; return w > 0; },
+    why: 'The chance all three winners come from the other 90 tickets: 90/100 × 89/99 × 88/98 ≈ 72.7%. So your ten tickets win something 27.3% of the time. That is a little under 30%, because the draws where you win two or three prizes still only count once.' },
+
+  { id: 'same-flips', c: 'wait', lvl: 3, name: 'Same number of flips',
+    q: 'You and a friend each flip your own coin until it lands heads. What is the chance you both need exactly the same number of flips?',
+    yes: 'Same count', no: 'Different', x: 100 / 3,
+    sim(R, o) { let a = 1, b = 1; while (R.u() >= 0.5) a++; while (R.u() >= 0.5) b++; if (o) o.note = 'You needed ' + a + ', your friend ' + b; return a === b; },
+    why: 'Look at the first flip. A quarter of the time you both get heads and finish together. Half the time only one of you does, and your counts have split. The remaining quarter you both get tails and start over as if nothing happened. So "together" versus "split" is settled at 1 to 2: one third.' },
+
+  { id: 'guess-the-quiz', c: 'edge', lvl: 2, name: 'Guessing the quiz',
+    q: 'A true/false quiz has 10 questions, and you need 7 right to pass. You guess every answer. What is the chance you pass?',
+    yes: 'Passed', no: 'Failed', x: binomGE(10, 7, 0.5) * 100,
+    sim(R, o) { const c = countFlips(R, 10, 0.5); if (o) o.note = c + ' of 10 right'; return c >= 7; },
+    why: 'You need 7, 8, 9 or 10 right from ten coin-flip answers. Those cover 176 of the 1,024 possible answer sheets: 17.2%. About one pure guesser in six passes, which says something about ten-question quizzes.' },
+
+  { id: 'needle', c: 'geo', lvl: 4, name: 'Buffon\'s needle',
+    q: 'A floor is ruled with parallel lines, spaced exactly one needle-length apart. You drop a needle at random. What is the chance it lands crossing a line?',
+    yes: 'Crosses a line', no: 'Lands between', x: 200 / Math.PI,
+    sim(R, o) { const d = R.u() * 0.5, th = R.u() * Math.PI / 2; const hit = d <= 0.5 * Math.sin(th); if (o) o.note = 'Needle angle ' + Math.round(th * 180 / Math.PI) + '° to the lines'; return hit; },
+    why: 'The answer is 2/π ≈ 63.7%. Whether the needle crosses depends on its angle and on how far its middle sits from the nearest line, and averaging over all angles brings π into it. Drop enough needles and you can estimate π from the crossing rate.' },
+
+  { id: 'four-aces', c: 'draw', lvl: 3, name: 'Aces on one side',
+    q: 'Shuffle a deck and cut it into two halves of exactly 26 cards. What is the chance all four aces are in the same half?',
+    yes: 'Same half', no: 'Split up', x: 2 * comb(26, 4) / comb(52, 4) * 100,
+    sim(R, o) { const pos = R.sample(4, 52); const top = pos.filter((p) => p < 26).length; if (o) o.note = 'Aces split ' + top + '–' + (4 - top); return top === 0 || top === 4; },
+    why: 'Follow the aces one at a time. Wherever the first lands, the second joins its half with chance 25/51, the third 24/50 and the fourth 23/49. Multiply them: 11%.' },
+
+  { id: 'lotto-one', c: 'draw', lvl: 2, name: 'Matching one number',
+    q: 'A lottery draws 6 numbers from 1 to 49. You pick 6 numbers. What is the chance you match at least one of the numbers drawn?',
+    yes: 'Matched 1+', no: 'Matched none', x: (1 - hyperNone(49, 6, 6)) * 100,
+    sim(R, o) { const m = R.sample(6, 49).filter((n) => n < 6).length; if (o) o.note = 'Matched ' + m + ' number' + (m === 1 ? '' : 's'); return m > 0; },
+    why: 'Missing all six means every drawn number comes from the 43 you did not pick: about 43.6%. So you match at least one number 56.4% of the time, which is why lottery tickets so often feel close.' },
+
+  { id: 'ten-free-throws', c: 'once', lvl: 1, name: 'Ten in a row',
+    q: 'A basketball player makes 80% of her free throws. She takes 10. What is the chance she makes all 10?',
+    yes: 'Perfect 10', no: 'Missed some', x: Math.pow(0.8, 10) * 100,
+    sim(R, o) { const c = countFlips(R, 10, 0.8); if (o) o.note = 'Made ' + c + ' of 10'; return c === 10; },
+    why: '0.8 multiplied by itself ten times is about 0.107. An 80% shooter goes 10 for 10 only about one time in nine. Being good on each try does not make a perfect run likely.' },
+
+  { id: 'four-dice', c: 'clash', lvl: 1, name: 'Four different dice',
+    q: 'Roll 4 dice. What is the chance all four show different numbers?',
+    yes: 'All different', no: 'A repeat', x: noClash(4, 6) * 100,
+    sim(R, o) { const r = [R.die(), R.die(), R.die(), R.die()]; if (o) o.note = 'Rolled ' + r.join(' '); return new Set(r).size === 4; },
+    why: '6/6 × 5/6 × 4/6 × 3/6 ≈ 27.8%. Nearly three rolls in four show a repeated number. Four dice make six different pairs, and each pair matches 1 time in 6.' },
+
+  { id: 'flush-draw', c: 'draw', lvl: 2, name: 'The flush draw',
+    q: 'In poker you hold four hearts with two cards still to come. Of the 47 cards you have not seen, 9 are hearts. What is the chance at least one of the next two cards is a heart?',
+    yes: 'Made the flush', no: 'Missed', x: (1 - hyperNone(47, 9, 2)) * 100,
+    sim(R, o) { const h = R.sample(2, 47).filter((c) => c < 9).length; if (o) o.note = h ? 'Caught ' + h + ' heart' + (h > 1 ? 's' : '') : 'No heart'; return h > 0; },
+    why: 'The chance both cards miss: 38/47 × 37/46 ≈ 65%. So you complete the flush 35% of the time, roughly one time in three. Poker players know this number by heart.' },
+
+  { id: 'rainy-week', c: 'edge', lvl: 2, name: 'A week of 30% days',
+    q: 'The forecast gives a 30% chance of rain on each day of your 7-day trip, independently. What is the chance of 3 or more rainy days?',
+    yes: '3+ rainy days', no: '2 or fewer', x: binomGE(7, 3, 0.3) * 100,
+    sim(R, o) { const c = countFlips(R, 7, 0.3); if (o) o.note = c + ' rainy day' + (c === 1 ? '' : 's'); return c >= 3; },
+    why: 'You expect about 2 rainy days (7 × 0.3 = 2.1). Three or more is one step above average and happens 35.3% of the time. A fully dry week is rarer than you would hope: 8.2%.' },
+
+  { id: 'top-and-bottom', c: 'draw', lvl: 1, name: 'Top and bottom',
+    q: 'Shuffle a deck. What is the chance the top card and the bottom card are the same suit?',
+    yes: 'Same suit', no: 'Different suits', x: 12 / 51 * 100,
+    sim(R, o) { const s = R.sample(2, 52); const ok = Math.floor(s[0] / 13) === Math.floor(s[1] / 13); if (o) o.note = ok ? 'Same suit' : 'Different suits'; return ok; },
+    why: 'Whatever the top card is, 12 of the other 51 cards share its suit. The bottom card matches 12/51 of the time: 23.5%, a shade under 25% because the top card used up one of its own suit. Sometimes the obvious answer is nearly right.' },
+
+  { id: 'blackjack', c: 'draw', lvl: 2, name: 'A natural',
+    q: 'You are dealt 2 cards from a fresh 52-card deck. What is the chance of a blackjack: an ace together with a 10, jack, queen or king?',
+    yes: 'Blackjack', no: 'Something else', x: 2 * 4 * 16 / (52 * 51) * 100,
+    sim(R, o) { const s = R.sample(2, 52).map((c) => c % 13); const ok = (s[0] === 0 && s[1] >= 9) || (s[1] === 0 && s[0] >= 9); if (o) o.note = ok ? 'Ace and a ten-card' : 'No blackjack'; return ok; },
+    why: 'You need one of 4 aces and one of 16 ten-value cards, in either order: 2 × 4/52 × 16/51 ≈ 4.8%. About one hand in 21, fittingly.' },
+
+  { id: 'four-at-bats', c: 'once', lvl: 1, name: 'Four at-bats',
+    q: 'A baseball player gets a hit in 30% of his at-bats. He comes up 4 times in a game. What is the chance he gets at least one hit?',
+    yes: 'Got a hit', no: 'Hitless', x: (1 - Math.pow(0.7, 4)) * 100,
+    sim(R, o) { const c = countFlips(R, 4, 0.3); if (o) o.note = c + ' hit' + (c === 1 ? '' : 's') + ' in 4 at-bats'; return c > 0; },
+    why: 'A hitless game needs four outs in a row: 0.7⁴ ≈ 24%. So a .300 hitter gets at least one hit in 76% of four-at-bat games. "Fails 70% of the time" and "gets a hit most games" are both true.' },
+
+  { id: 'all-one-color', c: 'draw', lvl: 2, name: 'All red or all black',
+    q: 'You are dealt 5 cards from a shuffled deck. What is the chance all five are the same color (all red or all black)?',
+    yes: 'One color', no: 'Mixed', x: 2 * comb(26, 5) / comb(52, 5) * 100,
+    sim(R, o) { const r = R.sample(5, 52).filter((c) => c < 26).length; if (o) o.note = r + ' red, ' + (5 - r) + ' black'; return r === 0 || r === 5; },
+    why: 'The first card sets the color. Each card after it must match: 25/51 × 24/50 × 23/49 × 22/48 ≈ 5.1%. About one hand in twenty.' },
+
+  { id: 'birth-month', c: 'clash', lvl: 2, name: 'Four friends, twelve months',
+    q: 'Four friends compare birthdays. What is the chance at least two of them were born in the same month? (Treat the 12 months as equally likely.)',
+    yes: 'Shared month', no: 'All different', x: (1 - noClash(4, 12)) * 100,
+    sim(R, o) { const ok = anyClash(R, 4, 12); if (o) o.note = ok ? 'Two share a month' : 'Four different months'; return ok; },
+    why: 'All four months different: 11/12 × 10/12 × 9/12 ≈ 57.3%. So two of the four share a birth month 42.7% of the time.' },
+
+  { id: 'three-dice-match', c: 'clash', lvl: 1, name: 'Three dice, any match',
+    q: 'Roll 3 dice. What is the chance at least two of them show the same number?',
+    yes: 'A match', no: 'All different', x: (1 - noClash(3, 6)) * 100,
+    sim(R, o) { const r = [R.die(), R.die(), R.die()]; if (o) o.note = 'Rolled ' + r.join(' '); return new Set(r).size < 3; },
+    why: 'All three different: 5/6 × 4/6 ≈ 55.6%. So at least two dice match 44.4% of the time. Three dice make three pairs, and each pair matches 1 time in 6.' },
+];
+const BANK_BY_ID = {}; BANK.forEach((p) => { BANK_BY_ID[p.id] = p; });
+
+/* ------------------------------------------------------ drill generators */
+/* Each generator takes a parameter RNG and returns {q, yes, no, x (percent), sim, why}. */
+const GEN = {
+  once(P) {
+    const t = P.int(6);
+    if (t === 0) { const N = P.pick([20, 50, 100, 200]); const n = Math.round(N * P.pick([0.5, 1, 1.5, 2])); const p = 1 / N;
+      return { q: 'A game drops a rare skin from 1 in ' + N + ' loot boxes. You open ' + n + '. What is the chance you get at least one?', yes: 'Got one', no: 'Nothing', x: (1 - Math.pow(1 - p, n)) * 100,
+        sim: (R) => { for (let i = 0; i < n; i++) if (R.u() < p) return true; return false; },
+        why: 'Each box misses ' + (N - 1) + ' times in ' + N + '. Missing ' + n + ' times in a row: (' + (N - 1) + '/' + N + ')^' + n + ' ≈ ' + pct(Math.pow(1 - p, n)) + '. Subtract from 100%.' }; }
+    if (t === 1) { const n = 2 + P.int(9);
+      return { q: 'Roll a die ' + n + ' times. What is the chance of at least one six?', yes: 'A six', no: 'No six', x: (1 - Math.pow(5 / 6, n)) * 100,
+        sim: (R) => { for (let i = 0; i < n; i++) if (R.int(6) === 5) return true; return false; },
+        why: 'No six in ' + n + ' rolls: (5/6)^' + n + ' ≈ ' + pct(Math.pow(5 / 6, n)) + '. At least one six is the rest.' }; }
+    if (t === 2) { const N = P.pick([50, 100, 200]); const Y = P.pick([10, 20, 30, 50]); const p = 1 / N;
+      return { q: 'A region has a 1-in-' + N + ' chance of a major earthquake in any given year. What is the chance of at least one in the next ' + Y + ' years?', yes: 'Earthquake', no: 'Quiet', x: (1 - Math.pow(1 - p, Y)) * 100,
+        sim: (R) => { for (let i = 0; i < Y; i++) if (R.u() < p) return true; return false; },
+        why: Y + ' quiet years in a row: (' + (N - 1) + '/' + N + ')^' + Y + ' ≈ ' + pct(Math.pow(1 - p, Y)) + '. Subtract from 100%.' }; }
+    if (t === 3) { const n = P.pick([5, 8, 10, 15, 20, 30]); const r = P.pick([95, 98, 99]); const p = r / 100;
+      return { q: 'A machine is a chain of ' + n + ' parts. Each part works ' + r + '% of the time, independently, and the machine needs all of them. What is the chance the machine works?', yes: 'Works', no: 'Breaks', x: Math.pow(p, n) * 100,
+        sim: (R) => { for (let i = 0; i < n; i++) if (R.u() >= p) return false; return true; },
+        why: 'All ' + n + ' parts must work at once: ' + p + '^' + n + ' ≈ ' + pct(Math.pow(p, n)) + '. Reliability multiplies.' }; }
+    if (t === 4) { const n = 3 + P.int(6); const r = P.pick([70, 80, 90]); const p = r / 100;
+      return { q: 'A ' + r + '% free-throw shooter takes ' + n + ' shots. What is the chance she makes every one?', yes: 'Perfect', no: 'Missed some', x: Math.pow(p, n) * 100,
+        sim: (R) => { for (let i = 0; i < n; i++) if (R.u() >= p) return false; return true; },
+        why: p + ' multiplied by itself ' + n + ' times is about ' + pct(Math.pow(p, n)) + '.' }; }
+    const N = P.pick([10, 20, 25]); const n = P.pick([10, 20, 30, 40]); const p = 1 / N;
+    return { q: 'Each cold call lands a meeting 1 time in ' + N + '. You make ' + n + ' calls. What is the chance you land at least one meeting?', yes: 'Got a meeting', no: 'No luck', x: (1 - Math.pow(1 - p, n)) * 100,
+      sim: (R) => { for (let i = 0; i < n; i++) if (R.u() < p) return true; return false; },
+      why: n + ' misses in a row: (' + (N - 1) + '/' + N + ')^' + n + ' ≈ ' + pct(Math.pow(1 - p, n)) + '. At least one meeting is the rest.' };
+  },
+
+  clash(P) {
+    const t = P.int(5);
+    let n, d, q, yes = 'A match', no = 'All different';
+    if (t === 0) { n = P.pick([10, 12, 15, 18, 20, 23, 25, 28, 35, 40, 45, 50]); d = 365; q = n + ' people are in a room. What is the chance at least two share a birthday? (Ignore leap years.)'; }
+    else if (t === 1) { n = 3 + P.int(6); d = P.pick([10, 20, 50, 100]); q = n + ' friends each secretly pick a whole number from 1 to ' + d + '. What is the chance at least two pick the same number?'; }
+    else if (t === 2) { n = 2 + P.int(4); d = 6; q = 'Roll ' + n + ' dice. What is the chance at least two show the same number?'; }
+    else if (t === 3) { n = P.pick([15, 20, 25, 30, 40, 50, 60]); d = 1000; q = 'A gym gives each of its ' + n + ' new members a random 3-digit locker code (000 to 999). What is the chance at least two get the same code?'; }
+    else { n = 3 + P.int(4); d = 12; q = n + ' people compare birth months. What is the chance at least two share a month? (Treat months as equally likely.)'; }
+    const none = noClash(n, d);
+    return { q, yes, no, x: (1 - none) * 100, sim: (R) => anyClash(R, n, d),
+      why: 'All ' + n + ' different: ' + d + '/' + d + ' × ' + (d - 1) + '/' + d + ' × … × ' + (d - n + 1) + '/' + d + ' ≈ ' + pct(none) + '. A match is the rest. ' + n + ' items make ' + (n * (n - 1) / 2) + ' pairs.' };
+  },
+
+  draw(P) {
+    const t = P.int(4);
+    if (t === 0) { const N = P.pick([50, 100, 200]); const K = P.pick([5, 10, 20]); const n = P.pick([2, 3, 5]); const none = hyperNone(N, K, n);
+      return { q: 'A raffle sells ' + N + ' tickets and draws ' + n + ' different winners. You hold ' + K + ' tickets. What is the chance you win at least one prize?', yes: 'Won', no: 'Nothing', x: (1 - none) * 100,
+        sim: (R) => R.sample(n, N).some((v) => v < K),
+        why: 'All ' + n + ' winners come from the other ' + (N - K) + ' tickets with chance ' + pct(none) + ' (multiply ' + (N - K) + '/' + N + ', ' + (N - K - 1) + '/' + (N - 1) + ', and so on). You win something the rest of the time.' }; }
+    if (t === 1) { const kind = P.pick([{ K: 4, w: 'an ace' }, { K: 13, w: 'a heart' }, { K: 12, w: 'a face card (jack, queen or king)' }]); const n = 2 + P.int(6); const none = hyperNone(52, kind.K, n);
+      return { q: 'You are dealt ' + n + ' cards from a shuffled deck. What is the chance at least one is ' + kind.w + '?', yes: 'At least one', no: 'None', x: (1 - none) * 100,
+        sim: (R) => R.sample(n, 52).some((v) => v < kind.K),
+        why: 'No such card in ' + n + ' draws: ' + (52 - kind.K) + '/52 × ' + (51 - kind.K) + '/51 × … ≈ ' + pct(none) + '. Subtract from 100%.' }; }
+    if (t === 2) { const N = P.pick([20, 50]); const K = P.pick([2, 3, 5]); const n = P.pick([3, 5, 10]); const none = hyperNone(N, K, n);
+      return { q: 'A box of ' + N + ' phones contains ' + K + ' faulty ones. An inspector tests ' + n + ' phones picked at random. What is the chance she finds at least one faulty phone?', yes: 'Caught one', no: 'All passed', x: (1 - none) * 100,
+        sim: (R) => R.sample(n, N).some((v) => v < K),
+        why: 'All ' + n + ' tested phones are good with chance ' + pct(none) + ' (' + (N - K) + '/' + N + ' × ' + (N - K - 1) + '/' + (N - 1) + ' × …). She catches a fault the rest of the time.' }; }
+    const a = 2 + P.int(7), b = 2 + P.int(7); const same = (comb(a, 2) + comb(b, 2)) / comb(a + b, 2);
+    return { q: 'A bag holds ' + a + ' red marbles and ' + b + ' blue ones. You pull out two without looking. What is the chance they are the same color?', yes: 'Same color', no: 'One of each', x: same * 100,
+      sim: (R) => { const s = R.sample(2, a + b); return (s[0] < a) === (s[1] < a); },
+      why: 'Of the ' + comb(a + b, 2) + ' possible pairs, ' + comb(a, 2) + ' are two reds and ' + comb(b, 2) + ' are two blues: ' + pct(same) + '.' };
+  },
+
+  streak(P) {
+    const t = P.int(4);
+    if (t === 0) { const n = P.pick([10, 15, 20, 30, 50]); const k = P.pick([3, 4, 5]); const x = runAtLeast(n, k, 0.5);
+      return { q: 'Flip a fair coin ' + n + ' times. What is the chance of at least one run of ' + k + ' or more heads in a row?', yes: 'Run of ' + k + '+', no: 'No run', x: x * 100,
+        sim: (R) => headsRun(R, n, k, 0.5),
+        why: 'A run of ' + k + ' heads has ' + (n - k + 1) + ' places to start in ' + n + ' flips. The exact count gives ' + pct(x) + '.' }; }
+    if (t === 1) { const n = P.pick([10, 20, 30, 50]); const k = P.pick([4, 5, 6]); const x = runEither(n, k);
+      return { q: 'Flip a fair coin ' + n + ' times. What is the chance of at least one streak of ' + k + ' or more identical results in a row (heads or tails)?', yes: 'Streak of ' + k + '+', no: 'No streak', x: x * 100,
+        sim: (R) => eitherRun(R, n, k),
+        why: 'Either side can streak, and a streak has ' + (n - k + 1) + ' places to start. The exact count gives ' + pct(x) + '.' }; }
+    if (t === 2) { const r = P.pick([70, 80]); const n = P.pick([20, 30]); const k = P.pick([2, 3]); const x = runAtLeast(n, k, 1 - r / 100);
+      return { q: 'A ' + r + '% free-throw shooter takes ' + n + ' shots. What is the chance she misses ' + k + ' or more in a row at some point?', yes: k + '+ misses in a row', no: 'Never', x: x * 100,
+        sim: (R) => headsRun(R, n, k, 1 - r / 100),
+        why: 'Each miss has a ' + (100 - r) + '% chance, and a run of ' + k + ' can start at ' + (n - k + 1) + ' different shots. The exact count gives ' + pct(x) + '.' }; }
+    const n = P.pick([10, 16, 20]); const k = P.pick([3, 4]); const x = runAtLeast(n, k, 0.4);
+    return { q: 'You win 60% of your games. Over a ' + n + '-game season, what is the chance you suffer a losing streak of ' + k + ' or more?', yes: 'Losing streak', no: 'No streak', x: x * 100,
+      sim: (R) => headsRun(R, n, k, 0.4),
+      why: 'Even a winning player loses 40% of games, and ' + n + ' games give a ' + k + '-game skid ' + (n - k + 1) + ' places to start. The exact count gives ' + pct(x) + '.' };
+  },
+
+  edge(P) {
+    const t = P.int(6);
+    if (t === 0) { const g = P.pick([3, 5, 7, 9]); const r = P.pick([55, 60, 65, 70]); const x = seriesWin(g, r / 100);
+      return { q: 'Your team wins ' + r + '% of single games against its rival. What is the chance it wins a best-of-' + g + ' series?', yes: 'Won the series', no: 'Lost', x: x * 100,
+        sim: (R) => { const need = (g + 1) / 2; let a = 0, b = 0; while (a < need && b < need) { if (R.u() < r / 100) a++; else b++; } return a === need; },
+        why: 'A longer series gives the better team more chances to show its edge. First to ' + ((g + 1) / 2) + ' wins at ' + r + '% per game comes to ' + pct(x) + '.' }; }
+    if (t === 1) { const r = P.pick([52, 55, 60]); const n = P.pick([10, 20, 50, 100]); const x = binomGE(n, n / 2 + 1, r / 100);
+      return { q: 'A bet wins ' + r + '% of the time and pays even money. You make ' + n + ' separate $1 bets. What is the chance you finish ahead?', yes: 'Ahead', no: 'Level or behind', x: x * 100,
+        sim: (R) => countFlips(R, n, r / 100) > n / 2,
+        why: 'You expect ' + (n * r / 100).toFixed(1).replace('.0', '') + ' wins and need at least ' + (n / 2 + 1) + '. The typical swing is about ' + Math.sqrt(n * r / 100 * (1 - r / 100)).toFixed(1) + ' wins. Adding up the cases gives ' + pct(x) + '.' }; }
+    if (t === 2) { const c = P.pick([2, 4]); const n = P.pick([10, 12, 20]); const m = c === 2 ? Math.round(n * P.pick([0.6, 0.7])) : Math.round(n * P.pick([0.3, 0.4, 0.5])); const x = binomGE(n, m, 1 / c);
+      return { q: 'A quiz has ' + n + ' questions, each with ' + c + ' choices. You need ' + m + ' right to pass and you guess every answer. What is the chance you pass?', yes: 'Passed', no: 'Failed', x: x * 100,
+        sim: (R) => countFlips(R, n, 1 / c) >= m,
+        why: 'Guessing gets ' + (n / c).toFixed(1).replace('.0', '') + ' right on average. Reaching ' + m + ' or more happens ' + pct(x) + ' of the time.' }; }
+    if (t === 3) { const n = P.pick([4, 6, 10, 20, 50]); const x = comb(n, n / 2) / Math.pow(2, n);
+      return { q: 'Flip ' + n + ' fair coins. What is the chance of exactly ' + (n / 2) + ' heads?', yes: 'Exactly half', no: 'Uneven', x: x * 100,
+        sim: (R) => countFlips(R, n, 0.5) === n / 2,
+        why: 'Exactly half is the most likely single count, but it shares the odds with all its neighbors. It comes up ' + pct(x) + ' of the time, and the share shrinks as the number of coins grows.' }; }
+    if (t === 4) { const n = P.pick([5, 7, 10]); const r = P.pick([20, 30, 40]); const k = P.pick([2, 3, 4]); const x = binomGE(n, k, r / 100);
+      return { q: 'The forecast gives a ' + r + '% chance of rain on each of the next ' + n + ' days, independently. What is the chance of ' + k + ' or more rainy days?', yes: k + '+ rainy days', no: 'Fewer', x: x * 100,
+        sim: (R) => countFlips(R, n, r / 100) >= k,
+        why: 'You expect ' + (n * r / 100).toFixed(1) + ' rainy days. Adding up the chances of ' + k + ', ' + (k + 1) + ' and more gives ' + pct(x) + '.' }; }
+    const n = P.pick([3, 5, 7]); const r = P.pick([60, 70, 80]); const x = binomGE(n, (n + 1) / 2, r / 100);
+    return { q: 'A panel of ' + n + ' judges decides by majority. Each judge is right ' + r + '% of the time, independently. What is the chance the panel is right?', yes: 'Right', no: 'Wrong', x: x * 100,
+      sim: (R) => countFlips(R, n, r / 100) >= (n + 1) / 2,
+      why: 'The panel is right when at least ' + ((n + 1) / 2) + ' of ' + n + ' judges are. That adds up to ' + pct(x) + ', better than one judge at ' + r + '%.' };
+  },
+
+  flip(P) {
+    const t = P.int(4);
+    if (t === 0) { const prev = P.pick([0.5, 1, 2, 5, 10]); const sens = P.pick([80, 90, 95, 99]); const fp = P.pick([1, 2, 5, 10]);
+      const a = prev / 100 * sens / 100, b = (1 - prev / 100) * fp / 100; const x = a / (a + b);
+      return { q: 'A condition affects ' + prev + '% of people. A test catches ' + sens + '% of real cases and wrongly flags ' + fp + '% of healthy people. Someone tests positive. What is the chance they really have the condition?', yes: 'Really has it', no: 'False alarm', x: x * 100,
+        sim: (R) => { for (;;) { const s = R.u() < prev / 100; if (s ? R.u() < sens / 100 : R.u() < fp / 100) return s; } },
+        why: 'Out of 10,000 people, ' + num(Math.round(prev * 100)) + ' have it and about ' + num(Math.round(a * 10000)) + ' of them test positive. About ' + num(Math.round(b * 10000)) + ' healthy people test positive too. True positives are ' + num(Math.round(a * 10000)) + ' of ' + num(Math.round((a + b) * 10000)) + ': ' + pct(x) + '.' }; }
+    if (t === 1) { const sp = P.pick([20, 40, 60]); const hit = P.pick([90, 95, 99]); const fp = P.pick([1, 2, 5]);
+      const a = sp / 100 * hit / 100, b = (1 - sp / 100) * fp / 100; const x = b / (a + b);
+      return { q: sp + '% of your incoming email is spam. Your filter flags ' + hit + '% of spam and wrongly flags ' + fp + '% of real mail. A message lands in the spam folder. What is the chance it is a real message?', yes: 'Real mail', no: 'Spam', x: x * 100,
+        sim: (R) => { for (;;) { const s = R.u() < sp / 100; if (s ? R.u() < hit / 100 : R.u() < fp / 100) return !s; } },
+        why: 'Of 10,000 emails, ' + num(Math.round(a * 10000)) + ' are spam that gets flagged and ' + num(Math.round(b * 10000)) + ' are real messages flagged by mistake. Real mail is ' + num(Math.round(b * 10000)) + ' of ' + num(Math.round((a + b) * 10000)) + ' flagged: ' + pct(x) + '.' }; }
+    if (t === 2) { const base = P.pick([10, 15, 20, 30]); const rel = P.pick([70, 80, 90]);
+      const a = base / 100 * rel / 100, b = (1 - base / 100) * (1 - rel / 100); const x = a / (a + b);
+      return { q: base + '% of a city\'s taxis are blue and the rest are green. A witness to a night-time accident says the taxi was blue. This witness names the right color ' + rel + '% of the time. What is the chance the taxi really was blue?', yes: 'Really blue', no: 'Green', x: x * 100,
+        sim: (R) => { for (;;) { const bl = R.u() < base / 100; if (bl ? R.u() < rel / 100 : R.u() >= rel / 100) return bl; } },
+        why: 'Of 1,000 taxis, ' + (base * 10) + ' are blue and the witness would call ' + Math.round(a * 1000) + ' of them blue. The witness would also call ' + Math.round(b * 1000) + ' green taxis blue. Right "blue" reports: ' + Math.round(a * 1000) + ' of ' + Math.round((a + b) * 1000) + ', or ' + pct(x) + '.' }; }
+    const n = P.pick([5, 10, 20, 50]); const k = 2 + P.int(4); const x = 1 / (1 + (n - 1) / Math.pow(2, k));
+    return { q: 'A drawer holds ' + n + ' coins. One is double-headed and the rest are fair. You take one at random, flip it ' + k + ' times and get heads every time. What is the chance you are holding the double-headed coin?', yes: 'Double-headed', no: 'A fair coin', x: x * 100,
+      sim: (R) => { for (;;) { const trick = R.int(n) === 0; let all = true; if (!trick) for (let i = 0; i < k; i++) if (R.u() < 0.5) { all = false; break; } if (all) return trick; } },
+      why: 'The trick coin always shows ' + k + ' heads. Each of the ' + (n - 1) + ' fair coins does so 1 time in ' + Math.pow(2, k) + '. Weigh 1 against ' + (n - 1) + '/' + Math.pow(2, k) + ': the trick coin accounts for ' + pct(x) + ' of the all-heads runs.' };
+  },
+
+  wait(P) {
+    const t = P.int(4);
+    if (t === 0) { const m = 3 + P.int(4); const n = m + P.int(2 * m + 1); const x = couponDone(m, n); const full = (1 << m) - 1;
+      return { q: 'Each cereal box hides one of ' + m + ' different toys, all equally likely. You buy ' + n + ' boxes. What is the chance you complete the set?', yes: 'Full set', no: 'Incomplete', x: x * 100,
+        sim: (R) => { let mk = 0; for (let i = 0; i < n; i++) mk |= 1 << R.int(m); return mk === full; },
+        why: 'The last toys are the slow ones: with one toy missing, each box helps only 1 time in ' + m + '. A full set takes ' + (m * harmonicTail(1, m)).toFixed(1) + ' boxes on average, and ' + n + ' boxes finish it ' + pct(x) + ' of the time.' }; }
+    if (t === 1) { const n = P.pick([3, 4, 6, 10, 12]); const x = Math.pow(5 / 6, n);
+      return { q: 'You roll a die until you get a six. What is the chance it takes more than ' + n + ' rolls?', yes: 'More than ' + n, no: n + ' or fewer', x: x * 100,
+        sim: (R) => { for (let i = 0; i < n; i++) if (R.int(6) === 5) return false; return true; },
+        why: 'Taking more than ' + n + ' rolls means the first ' + n + ' all miss: (5/6)^' + n + ' ≈ ' + pct(x) + '. The average wait is 6 rolls, but long waits are common.' }; }
+    if (t === 2) { const m = P.pick([10, 15, 20]); const w = P.pick([5, 10, 15, 20, 30]); const x = Math.exp(-w / m);
+      return { q: 'Buses arrive at random, every ' + m + ' minutes on average, with no schedule. You reach the stop at a random moment. What is the chance you wait more than ' + w + ' minutes?', yes: 'Over ' + w + ' min', no: 'Under', x: x * 100,
+        sim: (R) => { const T = R.u() * m * 10; let s = 0; for (;;) { s += R.exp(m); if (s > T) return s - T > w; } },
+        why: 'With random arrivals, how long you have already waited tells you nothing, and the chance of waiting past ' + w + ' minutes is e^(−' + w + '/' + m + ') ≈ ' + pct(x) + '. Your average wait is the full ' + m + ' minutes.' }; }
+    const N = P.pick([4, 5, 10, 20]); const n = P.pick([N, 2 * N, 3 * N]); const x = Math.pow(1 - 1 / N, n);
+    return { q: 'Each job application you send has a 1-in-' + N + ' chance of an interview. What is the chance you have still heard nothing after ' + n + ' applications?', yes: 'Nothing yet', no: 'An interview', x: x * 100,
+      sim: (R) => { for (let i = 0; i < n; i++) if (R.u() < 1 / N) return false; return true; },
+      why: n + ' misses in a row: (' + (N - 1) + '/' + N + ')^' + n + ' ≈ ' + pct(x) + '. After as many tries as the odds (' + N + '), about 37% of people are still waiting.' };
+  },
+
+  walk(P) {
+    const t = P.int(3);
+    if (t === 0) { const a = P.pick([5, 10, 20]); const b = a * 2; const r = P.pick([45, 48, 49, 50, 52]); const x = ruin(a, b, r / 100);
+      return { q: 'You have $' + a + ' and bet $1 at a time on a game you win ' + r + '% of the time. You stop at $' + b + ' or when you are broke. What is the chance you reach $' + b + '?', yes: 'Reached $' + b, no: 'Broke', x: x * 100,
+        sim: (R) => { let m = a; while (m > 0 && m < b) m += R.u() < r / 100 ? 1 : -1; return m === b; },
+        why: r === 50 ? 'A fair game is a pure random walk: starting halfway, you reach either end half the time.' : 'Each step tilts ' + (r > 50 ? 'for' : 'against') + ' you only slightly, but reaching $' + b + ' takes many steps and the tilt compounds: ' + pct(x) + '.' }; }
+    if (t === 1) { const n = P.pick([4, 6, 8, 12, 20]); const x = comb(n, n / 2) / Math.pow(2, n);
+      return { q: 'A token moves one square left or right on each of ' + n + ' coin flips. What is the chance it ends on the square where it started?', yes: 'Back at start', no: 'Elsewhere', x: x * 100,
+        sim: (R) => { let p = 0; for (let i = 0; i < n; i++) p += R.u() < 0.5 ? 1 : -1; return p === 0; },
+        why: 'It returns only if exactly ' + (n / 2) + ' of the ' + n + ' moves go left: ' + num(comb(n, n / 2)) + ' of ' + num(Math.pow(2, n)) + ' paths, or ' + pct(x) + '.' }; }
+    const r = P.pick([55, 60]); const fr = P.pick([{ f: 0.25, w: 'a quarter' }, { f: 0.5, w: 'half' }, { f: 0.75, w: 'three quarters' }]); const n = P.pick([10, 20, 30]); const x = betFractionLoss(n, r / 100, fr.f);
+    return { q: 'A coin lands your way ' + r + '% of the time. On each flip you bet ' + fr.w + ' of your current money at even odds. After ' + n + ' flips, what is the chance you have less than you started with?', yes: 'Lost money', no: 'Ahead', x: x * 100,
+      sim: (R) => { let lw = 0; for (let i = 0; i < n; i++) lw += Math.log(R.u() < r / 100 ? 1 + fr.f : 1 - fr.f); return lw < -1e-12; },
+      why: 'A win multiplies your money by ' + (1 + fr.f) + ' and a loss by ' + (1 - fr.f) + '. One of each leaves you with ' + pct((1 + fr.f) * (1 - fr.f), 0) + ' of what you had, so the size of the bet decides how many wins you need. Here you end up behind ' + pct(x) + ' of the time.' };
+  },
+
+  geo(P) {
+    const t = P.int(5);
+    if (t === 0) { const w = P.pick([5, 10, 12, 15, 20, 25, 30, 40]); const x = 1 - Math.pow(1 - w / 60, 2);
+      return { q: 'Two friends each arrive at a café at a random moment between noon and 1 pm. Each waits ' + w + ' minutes, then leaves. What is the chance they meet?', yes: 'Met', no: 'Missed', x: x * 100,
+        sim: (R) => Math.abs(R.u() - R.u()) * 60 < w,
+        why: 'Plot the two arrival times as a point in a square. They miss in two corner triangles that together form a square ' + (60 - w) + '/60 as wide: ' + pct(Math.pow(1 - w / 60, 2)) + ' of the area. They meet the rest of the time.' }; }
+    if (t === 1) { const xx = P.pick([0.55, 0.6, 0.65, 0.7, 0.75, 0.8]); const x = 3 * Math.pow(1 - xx, 2);
+      return { q: 'Break a stick at two random points. What is the chance the longest of the three pieces is more than ' + (xx * 100) + '% of the stick?', yes: 'One long piece', no: 'No', x: x * 100,
+        sim: (R) => { const u = R.u(), v = R.u(), a = Math.min(u, v), b = Math.max(u, v); return Math.max(a, b - a, 1 - b) > xx; },
+        why: 'Any one piece is longer than ' + (xx * 100) + '% of the stick with chance (1 − ' + xx + ')² = ' + pct(Math.pow(1 - xx, 2)) + '. Three pieces, and no two can be that long at once: 3 × ' + pct(Math.pow(1 - xx, 2)) + ' = ' + pct(x) + '.' }; }
+    if (t === 2) { const d = P.pick([5, 10, 15, 20, 25, 30, 40, 50]); const x = 1 - Math.pow(1 - d / 100, 2);
+      return { q: 'Two friends each pick a random spot along a 100-meter beach. What is the chance they end up within ' + d + ' meters of each other?', yes: 'Within ' + d + ' m', no: 'Further apart', x: x * 100,
+        sim: (R) => Math.abs(R.u() - R.u()) * 100 < d,
+        why: 'Plot both spots as a point in a square. They are further apart than ' + d + ' m in two corner triangles covering ' + pct(Math.pow(1 - d / 100, 2)) + ' of the square. The rest is ' + pct(x) + '.' }; }
+    if (t === 3) { const inner = P.int(2) === 0;
+      if (inner) return { q: 'A dart lands at a random spot on a square board. What is the chance it lands inside the largest circle that fits on the board?', yes: 'In the circle', no: 'In a corner', x: Math.PI / 4 * 100,
+        sim: (R) => { const a = R.u() - 0.5, b = R.u() - 0.5; return a * a + b * b < 0.25; },
+        why: 'The circle covers π/4 of the square: about 78.5%. The four corners take the rest.' };
+      const x = (4 * Math.SQRT2 - 5) / 3;
+      return { q: 'A dart lands at a random spot on a square board. What is the chance it is closer to the center of the board than to the nearest edge?', yes: 'Closer to center', no: 'Closer to an edge', x: x * 100,
+        sim: (R) => { const a = R.u() - 0.5, b = R.u() - 0.5; return Math.sqrt(a * a + b * b) < 0.5 - Math.max(Math.abs(a), Math.abs(b)); },
+        why: 'The region closer to the center than to any edge is a small curved-sided shape around the middle, bounded by four parabolas. Its area works out to (4√2 − 5)/3 ≈ 21.9% of the board.' }; }
+    const n = 3 + P.int(4); const x = n / Math.pow(2, n - 1);
+    return { q: 'Pick ' + n + ' random points on a circle. What is the chance all of them fit inside some half of the circle?', yes: 'Fit in a half', no: 'Spread out', x: x * 100,
+      sim: (R) => { const a = []; for (let i = 0; i < n; i++) a.push(R.u()); a.sort((p, q) => p - q); let g = 1 - a[n - 1] + a[0]; for (let i = 1; i < n; i++) g = Math.max(g, a[i] - a[i - 1]); return g >= 0.5; },
+      why: 'Each point has a 1-in-' + Math.pow(2, n - 1) + ' chance of being the one that leads a half-circle containing all the others, and only one point can lead. ' + n + ' × 1/' + Math.pow(2, n - 1) + ' = ' + pct(x) + '.' };
+  },
+
+  trick(P) {
+    const t = P.int(6);
+    if (t === 0) { const n = P.pick([10, 50, 200]); const j = 1 + P.int(3); const who = ['last', 'second-to-last', 'third-to-last'][j - 1]; const x = j / (j + 1);
+      return { q: n + ' passengers board a full ' + n + '-seat plane in order. The first sits in a random seat. Each later passenger takes their own seat if free, otherwise a random free seat. What is the chance the ' + who + ' passenger gets their own seat?', yes: 'Own seat', no: 'Wrong seat', x: x * 100,
+        sim: (R) => { const taken = new Uint8Array(n); taken[R.int(n)] = 1; const target = n - j; for (let i = 1; i < target; i++) { if (!taken[i]) { taken[i] = 1; continue; } let k = R.int(n - i); for (let s = 0; s < n; s++) if (!taken[s]) { if (k === 0) { taken[s] = 1; break; } k--; } } return !taken[target]; },
+        why: 'Only ' + (j + 1) + ' seats matter: the first passenger\'s own seat and the seats of the last ' + j + ' to board. The first of them to be taken at random settles it, each is equally likely, and the ' + who + ' passenger loses out in only one case: ' + j + '/' + (j + 1) + '.' }; }
+    if (t === 1) { const n = 4 + P.int(7); const k = 1 + P.int(Math.min(3, n - 2)); const pos = 1 + P.int(n); const x = k / n; const ord = (v) => v + (v % 10 === 1 && v !== 11 ? 'st' : v % 10 === 2 && v !== 12 ? 'nd' : v % 10 === 3 && v !== 13 ? 'rd' : 'th');
+      return { q: n + ' people draw straws one after another. ' + (k === 1 ? 'One straw is' : k + ' straws are') + ' short. You draw ' + ord(pos) + '. What is the chance you get a short straw?', yes: 'Short', no: 'Long', x: x * 100,
+        sim: (R) => R.perm(n)[pos - 1] < k,
+        why: 'Your place in line makes no difference. Each draw is equally likely to turn up any straw, so your chance is ' + k + ' in ' + n + ': ' + pct(x) + '.' }; }
+    if (t === 2) { const n = P.pick([5, 8, 10, 12, 20]); const r = 1 + P.int(Math.floor(n / 2)); const x = secretary(n, r);
+      return { q: 'You will see ' + n + ' apartments in random order and must accept or reject each on the spot. Your rule: reject the first ' + r + ', then take the first one better than all you have seen. What is the chance you get the very best apartment?', yes: 'The best', no: 'Not the best', x: x * 100,
+        sim: (R) => { const v = R.perm(n); let bench = -1; for (let i = 0; i < r; i++) bench = Math.max(bench, v[i]); let ch = v[n - 1]; for (let i = r; i < n; i++) if (v[i] > bench) { ch = v[i]; break; } return ch === n - 1; },
+        why: 'You win when the best apartment comes after the first ' + r + ' and nothing before it tempts you early. Adding the cases gives ' + pct(x) + '. Skipping about 37% of the options (here ' + Math.max(1, Math.round(n / Math.E)) + ') is the best you can do.' }; }
+    if (t === 3) { const pats = ['HHH', 'HHT', 'HTH', 'HTT', 'THH', 'THT', 'TTH', 'TTT']; const a = P.pick(pats); let b = P.pick(pats); while (b === a) b = P.pick(pats); const x = penneyB(a, b); const sp = (s) => s.split('').map((c) => (c === 'H' ? 'Heads' : 'Tails')).join('-');
+      return { q: 'We flip a coin until one of two patterns turns up. Yours is ' + sp(a) + '. Mine is ' + sp(b) + '. What is the chance mine shows up first?', yes: 'Mine first', no: 'Yours first', x: x * 100,
+        sim: (R) => { let s = ''; for (;;) { s += R.u() < 0.5 ? 'H' : 'T'; const e = s.slice(-3); if (e === a) return false; if (e === b) return true; } },
+        why: 'Every three-flip pattern is equally likely on any given three flips, but patterns can set each other up. Check how the end of one pattern overlaps the start of the other. Here mine comes first ' + pct(x) + ' of the time.' }; }
+    if (t === 4) { const n = P.pick([10, 20, 50]); const x = 1 - harmonicTail(n / 2 + 1, n);
+      return { q: n + ' prisoners, ' + n + ' boxes, each box hiding one prisoner\'s number at random. Each prisoner may open ' + (n / 2) + ' boxes, and all must find their own number. They each start at the box with their own number and follow the number inside to the next box. What is the chance they all succeed?', yes: 'All found', no: 'Someone failed', x: x * 100,
+        sim: (R) => { const p = R.perm(n), seen = new Uint8Array(n); for (let i = 0; i < n; i++) { if (seen[i]) continue; let len = 0, j = i; while (!seen[j]) { seen[j] = 1; j = p[j]; len++; } if (len > n / 2) return false; } return true; },
+        why: 'Everyone succeeds if the boxes contain no loop longer than ' + (n / 2) + '. A loop of length L appears with chance 1/L, so the plan fails with chance 1/' + (n / 2 + 1) + ' + … + 1/' + n + ' ≈ ' + pct(1 - x) + '.' }; }
+    const d = P.pick([3, 4, 5, 10]); const h = d === 3 ? 1 : 1 + P.int(d - 2); const x = ((d - 1) / d) / (d - 1 - h);
+    return { q: 'A game show has ' + d + ' doors hiding one car and ' + (d - 1) + ' goats. You pick a door. The host, who knows where the car is, opens ' + (h === 1 ? 'one other door' : h + ' other doors') + ' to show ' + (h === 1 ? 'a goat' : 'goats') + '. You switch to ' + (d - 1 - h === 1 ? 'the remaining closed door' : 'one of the remaining closed doors at random') + '. What is the chance you win the car?', yes: 'Car', no: 'Goat', x: x * 100,
+      sim: (R) => { const car = R.int(d), pick = R.int(d); const closed = []; for (let i = 0; i < d; i++) if (i !== pick) closed.push(i); const goats = closed.filter((v) => v !== car); for (let i = 0; i < h; i++) { const g = goats.splice(R.int(goats.length), 1)[0]; closed.splice(closed.indexOf(g), 1); } return R.pick(closed) === car; },
+      why: 'Your first pick is wrong ' + (d - 1) + ' times in ' + d + '. When it is, the car sits behind one of the ' + (d - 1 - h) + ' other door' + (d - 1 - h === 1 ? '' : 's') + ' still closed: ' + (d - 1) + '/' + d + ' × 1/' + (d - 1 - h) + ' = ' + pct(x) + '. Sticking wins only 1 in ' + d + '.' };
+  },
+};
+
+function makeDrill(concept, seed) {
+  /* answers too close to 0 or 100 make dull drills; re-roll deterministically */
+  for (let k = 0; k < 40; k++) {
+    const P = makeRng(hash32(concept + ':' + seed + ':' + k));
+    const g = GEN[concept](P);
+    if (g.x >= 3 && g.x <= 97) {
+      return Object.assign({ id: 'gen:' + concept + ':' + seed, c: concept, lvl: 2, name: CONCEPT[concept].name, drill: true }, g);
+    }
+  }
+  const P = makeRng(hash32(concept + ':' + seed));
+  return Object.assign({ id: 'gen:' + concept + ':' + seed, c: concept, lvl: 2, name: CONCEPT[concept].name, drill: true }, GEN[concept](P));
+}
+function puzzleById(id) {
+  if (BANK_BY_ID[id]) return BANK_BY_ID[id];
+  const m = /^gen:([a-z]+):(.+)$/.exec(id || '');
+  if (m && GEN[m[1]]) return makeDrill(m[1], m[2]);
+  return null;
+}
+
+/* --------------------------------------------------------------- calendar */
+const EPOCH = Date.UTC(2026, 11, 1); /* No. 1 = 1 Dec 2026, local calendar date */
+function dayNumber(date) {
+  const d = date || new Date();
+  return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 86400000) + 1;
+}
+function dateOfDay(n) { const t = new Date(EPOCH + (n - 1) * 86400000); return new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()); }
+function dailyPuzzle(n) {
+  if (n >= 1 && n <= BANK.length) return BANK[n - 1];
+  const keys = CONCEPTS.map((c) => c.key);
+  const idx = ((n % keys.length) + keys.length) % keys.length;
+  return makeDrill(keys[idx], 'day' + n);
+}
+
+/* ---------------------------------------------------------------- scoring */
+const W_FIRST = 30, W_SECOND = 70, MAX_EVIDENCE = 200, EVIDENCE_PER_POINT = 10;
+function accuracy(guess, truth) { const e = Math.abs(guess - truth); return e <= 1 ? 100 : Math.max(0, 100 - 4 * (e - 1)); }
+function evidenceCost(n) { return Math.ceil(n / EVIDENCE_PER_POINT); }
+function scoreRound(g1, g2, n, truth) {
+  const a1 = accuracy(g1, truth), a2 = accuracy(g2, truth);
+  const p1 = Math.round(a1 * W_FIRST / 100), p2 = Math.round(a2 * W_SECOND / 100), cost = evidenceCost(n);
+  return { a1, a2, p1, p2, cost, n, total: Math.max(0, p1 + p2 - cost), e1: Math.abs(g1 - truth), e2: Math.abs(g2 - truth) };
+}
+/* The stamp tells the story of the round, not just the total. s is a scoreRound() result. */
+function verdict(s) {
+  if (s.n === 0 && s.total >= 88) return 'Called it cold';
+  if (s.total >= 97) return 'Dead center';
+  if (s.e2 > s.e1 + 3 && s.e2 > 5) return 'Talked out of it';
+  if (s.e1 > 15 && s.e2 <= 5) return 'Fooled, then fixed';
+  if (s.total >= 88) return 'Sharp';
+  if (s.total >= 72) return 'Solid';
+  if (s.total >= 50) return 'Shaky';
+  if (s.total >= 25) return 'Fooled';
+  return 'Way off';
+}
+function blocks(err) { const n = err <= 2 ? 5 : err <= 5 ? 4 : err <= 10 ? 3 : err <= 15 ? 2 : err <= 25 ? 1 : 0; return '🟩'.repeat(n) + '⬜'.repeat(5 - n); }
+function wilson(h, n, z) {
+  if (!n) return [0, 100];
+  z = z || 1.645; const p = h / n, z2 = z * z, den = 1 + z2 / n;
+  const mid = (p + z2 / (2 * n)) / den, half = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / den;
+  return [Math.max(0, (mid - half) * 100), Math.min(100, (mid + half) * 100)];
+}
+const LEVEL_RATING = { 1: 900, 2: 1100, 3: 1300, 4: 1500 };
+function ratingAfter(rating, games, lvl, total) {
+  const rp = LEVEL_RATING[lvl] || 1100, exp = 1 / (1 + Math.pow(10, (rp - rating) / 400));
+  const k = games < 10 ? 48 : 32;
+  return Math.round(rating + k * (total / 100 - exp));
+}
+function rankName(r) { return r >= 1550 ? 'Oracle' : r >= 1450 ? 'Card counter' : r >= 1300 ? 'Sharp' : r >= 1100 ? 'Regular' : 'Rookie'; }
+
+/* Stats are always derived from the list of daily results, so merging two saves is safe. */
+function deriveStats(days, today) {
+  const nums = Object.keys(days).map(Number).filter((n) => days[n] && typeof days[n].sc === 'number').sort((a, b) => a - b);
+  let rating = 1000, games = 0, best = 0, run = 0, prev = null, sum = 0, sumE1 = 0, sumE2 = 0, bias = 0, ev = 0;
+  const hist = [];
+  nums.forEach((n) => {
+    const r = days[n], pz = dailyPuzzle(n);
+    rating = ratingAfter(rating, games, pz.lvl, r.sc); games++;
+    run = prev !== null && n === prev + 1 ? run + 1 : 1; if (run > best) best = run; prev = n;
+    sum += r.sc; sumE1 += Math.abs(r.g1 - pz.x); sumE2 += Math.abs(r.g2 - pz.x); bias += r.g1 - pz.x; ev += r.n || 0;
+    hist.push({ n, sc: r.sc, rating });
+  });
+  const streak = prev !== null && (prev === today || prev === today - 1) ? run : 0;
+  return { rating, games, streak, best, avg: games ? sum / games : 0, e1: games ? sumE1 / games : 0, e2: games ? sumE2 / games : 0, bias: games ? bias / games : 0, evidence: games ? ev / games : 0, hist };
+}
+function mergeSaves(a, b) {
+  const out = { v: 1, days: {}, arch: {}, drills: {}, member: !!((a && a.member) || (b && b.member)), sound: !!((a && a.sound) || (b && b.sound)) };
+  [a, b].forEach((s) => {
+    if (!s) return;
+    ['days', 'arch'].forEach((k) => { Object.keys(s[k] || {}).forEach((n) => { const cur = out[k][n], nw = s[k][n]; if (!cur || (nw && (nw.t || 0) < (cur.t || 0))) out[k][n] = nw; }); });
+    Object.keys(s.drills || {}).forEach((c) => { const cur = out.drills[c], nw = s.drills[c]; if (!cur || (nw.n || 0) > (cur.n || 0)) out.drills[c] = nw; });
+  });
+  return out;
+}
+
+function shareText(n, s, streak, site) {
+  const res = { sc: s.total, e1: s.e1, e2: s.e2, n: s.n };
+  const lines = ['Second Guess No. ' + n + ' · ' + res.sc + '/100 · ' + verdict(s),
+    'First guess   ' + blocks(res.e1),
+    'Second guess  ' + blocks(res.e2),
+    res.n ? 'Bought ' + res.n + ' runs of evidence' : 'No evidence bought'];
+  if (streak > 1) lines.push(streak + '-day streak');
+  if (site) lines.push(site);
+  return lines.join('\n');
+}
+
+const API = { makeRng, hash32, comb, binomGE, noClash, hyperNone, runAtLeast, runEither, ruin, tennisGame, seriesWin, couponDone, secretary, penneyB, betFractionLoss,
+  CONCEPTS, CONCEPT, BANK, GEN, makeDrill, puzzleById, dayNumber, dateOfDay, dailyPuzzle, EPOCH,
+  W_FIRST, W_SECOND, MAX_EVIDENCE, EVIDENCE_PER_POINT, accuracy, evidenceCost, scoreRound, verdict, blocks, wilson, ratingAfter, rankName, deriveStats, mergeSaves, shareText };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SG = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Second Guess — page controller. Depends on window.SG (engine.js). */
+(function () {
+'use strict';
+const SG = window.SG;
+const $ = (id) => document.getElementById(id);
+function el(tag, props, kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    if (k === 'class') n.className = props[k];
+    else if (k === 'text') n.textContent = props[k];
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), props[k]);
+    else n.setAttribute(k, props[k]);
+  }
+  (kids || []).forEach((c) => n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+  return n;
+}
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const fmtPct = (x) => (Math.abs(x - Math.round(x)) < 0.05 ? String(Math.round(x)) : x.toFixed(1)) + '%';
+const pad4 = (n) => String(n).padStart(4, '0');
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtDate = (d) => WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()];
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const newSeed = () => ((Math.random() * 4294967296) ^ Date.now()) >>> 0;
+const FREE_DRILLS = 3, REVEAL_RUNS = 10000;
+/* true when the page runs as a Claude artifact; false on its own website */
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
+
+/* ------------------------------------------------------------------ save */
+const KEY = 'second-guess.save.v1';
+function blankSave() { return { v: 1, days: {}, arch: {}, drills: {}, cur: {}, free: { day: 0, used: 0 }, member: false, sound: false, seenHow: false, seq: 0 }; }
+let save = blankSave();
+function loadLocal() {
+  try { const raw = window.localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && s.v === 1) save = Object.assign(blankSave(), s); } } catch (e) { /* storage blocked: play without it */ }
+}
+function persist(localOnly) {
+  try { window.localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
+  if (!localOnly) cloudPush();
+}
+let today = SG.dayNumber();
+const stats = () => SG.deriveStats(save.days, today);
+const resultFor = (n) => save.days[n] || save.arch[n] || null;
+
+/* ---------------------------------------------------------------- colors */
+let col = null;
+function readColors() {
+  const cs = getComputedStyle(document.documentElement), g = (n) => cs.getPropertyValue(n).trim();
+  col = { hit: g('--hit'), miss: g('--miss'), ink: g('--ink'), ink2: g('--ink-2'), card: g('--card'), soft: g('--soft'), rule: g('--rule'), truth: g('--truth'), mono: g('--mono') || 'monospace' };
+}
+
+/* ----------------------------------------------------------------- sound */
+let actx = null;
+function beep(freq, dur, vol, type) {
+  if (!save.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) { /* no audio here */ }
+}
+const tick = (hit) => beep(hit ? 860 + Math.random() * 140 : 400 + Math.random() * 70, 0.07, 0.05, 'triangle');
+const chime = () => { beep(660, 0.18, 0.06); setTimeout(() => beep(990, 0.32, 0.06), 130); };
+
+/* ------------------------------------------------------- marble machine */
+function Machine(canvas) {
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, g = null;
+  let hits = 0, miss = 0, pendH = 0, pendM = 0, unit = 1, fixedUnit = 0;
+  let fallers = [], job = null, raf = 0, after = null;
+
+  function layout() {
+    const rect = canvas.getBoundingClientRect();
+    W = Math.max(220, rect.width || 320); H = Math.max(140, rect.height || 196);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const gap = Math.max(36, W * 0.12), top = 42, jarW = Math.min(184, (W - gap - 14) / 2), jarH = H - top - 4;
+    let cols = 8, r, rows, cap;
+    do { cols++; r = (jarW - 8) / (2 * cols); rows = Math.floor((jarH - 8 - 2 * r) / (r * 1.74)) + 1; cap = rows * cols - Math.floor(rows / 2); } while (cap < 104 && cols < 26);
+    g = { gap, top, jarW, jarH, lx: W / 2 - gap / 2 - jarW, rx: W / 2 + gap / 2, cols, r, rows, cap };
+  }
+  function slot(jx, i) {
+    let row = 0, rem = i;
+    for (;;) { const inRow = row % 2 ? g.cols - 1 : g.cols; if (rem < inRow) break; rem -= inRow; row++; }
+    return [jx + 4 + g.r + rem * 2 * g.r + (row % 2 ? g.r : 0), g.top + g.jarH - 5 - g.r - row * g.r * 1.74];
+  }
+  function fitUnit() {
+    if (fixedUnit) return fixedUnit;
+    const m = Math.max(hits + pendH, miss + pendM), steps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+    for (let i = 0; i < steps.length; i++) if (m / steps[i] <= g.cap) return steps[i];
+    return 1000;
+  }
+  function jar(x) {
+    const rad = 14, y = g.top, w = g.jarW, h = g.jarH;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h - rad); ctx.quadraticCurveTo(x, y + h, x + rad, y + h);
+    ctx.lineTo(x + w - rad, y + h); ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - rad); ctx.lineTo(x + w, y);
+    ctx.fillStyle = col.card; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = col.ink; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x, y); ctx.moveTo(x + w, y); ctx.lineTo(x + w + 5, y); ctx.stroke();
+  }
+  function hopper() {
+    const cx = W / 2;
+    ctx.lineWidth = 2.5; ctx.strokeStyle = col.ink; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - 24, 2); ctx.lineTo(cx - 8, 14); ctx.lineTo(cx - 8, 20); ctx.moveTo(cx + 24, 2); ctx.lineTo(cx + 8, 14); ctx.lineTo(cx + 8, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, g.top - 16); ctx.lineTo(cx - 9, g.top - 3); ctx.lineTo(cx + 9, g.top - 3); ctx.closePath(); ctx.fillStyle = col.ink; ctx.fill();
+  }
+  function marble(x, y, r, c) {
+    ctx.beginPath(); ctx.arc(x, y, Math.max(1, r - 0.7), 0, 6.2832); ctx.fillStyle = c; ctx.fill();
+    ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.32, r * 0.22, 0, 6.2832); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill();
+  }
+  function fallerPos(f, now) {
+    const u = (now - f.t0) / f.dur;
+    if (u < 0) return null;
+    const cx = W / 2, y0 = 6, yPeg = g.top - 20, yMouth = g.top + 2;
+    if (u < 0.2) { const k = u / 0.2; return [cx, y0 + (yPeg - y0) * k * k]; }
+    if (u < 0.5) { const k = (u - 0.2) / 0.3; return [cx + (f.tx - cx) * k, yPeg + (yMouth - yPeg) * k - Math.sin(k * Math.PI) * 9]; }
+    const k = Math.min(1, (u - 0.5) / 0.5); return [f.tx, yMouth + (f.ty - yMouth) * k * k];
+  }
+  function draw(now) {
+    if (!g) return;
+    now = now || performance.now();
+    ctx.clearRect(0, 0, W, H);
+    hopper(); jar(g.lx); jar(g.rx);
+    const nh = Math.min(g.cap, Math.round(hits / unit)), nm = Math.min(g.cap, Math.round(miss / unit));
+    for (let i = 0; i < nh; i++) { const p = slot(g.lx, i); marble(p[0], p[1], g.r, col.hit); }
+    for (let i = 0; i < nm; i++) { const p = slot(g.rx, i); marble(p[0], p[1], g.r, col.miss); }
+    for (let i = 0; i < fallers.length; i++) { const f = fallers[i], p = fallerPos(f, now); if (p) marble(p[0], p[1], g.r, f.hit ? col.hit : col.miss); }
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    raf = 0;
+    if (job) {
+      const p = job, k = Math.min(1, (now - p.t0) / p.dur);
+      const target = k >= 1 ? p.total : Math.max(p.done, Math.min(p.total, Math.ceil(p.total * Math.pow(k, 2.6))));
+      const delta = target - p.done;
+      if (delta > 0) {
+        const h = p.step(delta); hits += h; miss += delta - h; p.done = target;
+        const spawn = Math.min(3, delta);
+        for (let i = 0; i < spawn; i++) {
+          const isHit = Math.random() < h / delta, jx = isHit ? g.lx : g.rx;
+          const top = slot(jx, Math.min(g.cap - 1, Math.round((isHit ? hits : miss) / unit)));
+          fallers.push({ hit: isHit, t0: now + i * 18, dur: 430, tx: jx + 10 + Math.random() * (g.jarW - 20), ty: top[1], real: false });
+        }
+        if (p.tickFn) p.tickFn(hits, p.done);
+      }
+      if (k >= 1) { job = null; after = p.doneFn; }
+    }
+    if (fallers.length) {
+      const keep = [];
+      for (let i = 0; i < fallers.length; i++) {
+        const f = fallers[i];
+        if (now - f.t0 >= f.dur) {
+          if (f.real) { if (f.hit) { hits++; pendH--; } else { miss++; pendM--; } unit = fitUnit(); if (f.land) f.land(f.hit); if (f.last) after = f.last; }
+        } else keep.push(f);
+      }
+      fallers = keep;
+    }
+    draw(now);
+    if (job || fallers.length) kick();
+    else if (after) { const cb = after; after = null; cb(); }
+  }
+  const api = {
+    get unit() { return unit; },
+    resize() { layout(); unit = fitUnit(); draw(); },
+    stop() { if (raf) cancelAnimationFrame(raf); raf = 0; fallers = []; job = null; after = null; pendH = pendM = 0; },
+    set(h, m) { api.stop(); fixedUnit = 0; hits = h; miss = m; unit = fitUnit(); draw(); },
+    /* evidence: each outcome is one marble, dropped one after another */
+    drop(outcomes, gapMs, land, done) {
+      fixedUnit = 0;
+      if (reduceMotion() || !gapMs) {
+        outcomes.forEach((h) => { if (h) hits++; else miss++; unit = fitUnit(); if (land) land(h); });
+        draw(); if (done) done(); return;
+      }
+      const now = performance.now();
+      outcomes.forEach((h, i) => {
+        unit = fitUnit();
+        const jx = h ? g.lx : g.rx, idx = Math.min(g.cap - 1, Math.floor((h ? hits + pendH : miss + pendM) / unit)), p = slot(jx, idx);
+        if (h) pendH++; else pendM++;
+        fallers.push({ hit: h, t0: now + i * gapMs, dur: 520, tx: p[0], ty: p[1], real: true, land, last: i === outcomes.length - 1 ? (done || null) : null });
+      });
+      kick();
+    },
+    /* reveal: `total` fresh runs poured in over durMs; step(k) runs k of them and returns how many hit */
+    pour(total, durMs, step, tickFn, doneFn) {
+      api.stop(); hits = 0; miss = 0; fixedUnit = Math.max(1, Math.round(total / 100)); unit = fixedUnit;
+      if (reduceMotion() || !durMs) { const h = step(total); hits = h; miss = total - h; draw(); if (tickFn) tickFn(hits, total); if (doneFn) doneFn(); return; }
+      job = { total, done: 0, t0: performance.now(), dur: durMs, step, tickFn, doneFn };
+      draw(); kick();
+    },
+    redraw() { draw(); },
+  };
+  layout();
+  return api;
+}
+
+/* ------------------------------------------------------ convergence chart */
+function drawChart(canvas, d) {
+  const rect = canvas.getBoundingClientRect(), W = Math.max(240, rect.width || 320), H = Math.max(120, rect.height || 168);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5), ctx = canvas.getContext('2d');
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const L = 36, Rm = 70, T = 10, B = 26, w = W - L - Rm, h = H - T - B, decades = Math.log10(d.total);
+  const X = (n) => L + (Math.log10(Math.max(1, n)) / decades) * w, Y = (p) => T + (1 - p / 100) * h;
+  ctx.font = '500 11px ' + col.mono; ctx.textBaseline = 'middle';
+  [0, 25, 50, 75, 100].forEach((v) => {
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + w, Y(v)); ctx.strokeStyle = col.rule; ctx.lineWidth = 1; ctx.setLineDash([]); ctx.stroke();
+    if (v % 50 === 0) { ctx.fillStyle = col.ink2; ctx.textAlign = 'right'; ctx.fillText(v + '%', L - 6, Y(v)); }
+  });
+  ctx.textAlign = 'center'; ctx.fillStyle = col.ink2;
+  for (let e = 0; e <= decades + 1e-9; e++) {
+    const n = Math.pow(10, e), x = X(n);
+    ctx.beginPath(); ctx.moveTo(x, T + h); ctx.lineTo(x, T + h + 4); ctx.strokeStyle = col.ink2; ctx.stroke();
+    ctx.fillText(n >= 1000 ? n / 1000 + 'k' : String(n), x, T + h + 13);
+  }
+  ctx.textAlign = 'left'; ctx.fillText('runs', L + w + 16, T + h + 13);
+  const dash = (y, c, pattern, lw) => { ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + w, y); ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.setLineDash(pattern); ctx.stroke(); ctx.setLineDash([]); };
+  const has = d.g1 != null && d.g2 != null, same = d.g1 === d.g2;
+  if (has && !same) dash(Y(d.g1), col.ink2, [2, 5], 1.5);
+  if (has) dash(Y(d.g2), col.ink, [6, 4], 1.5);
+  if (d.truth != null) dash(Y(d.truth), col.truth, [], 2.5);
+  if (d.pts.length) {
+    ctx.beginPath();
+    d.pts.forEach((p, i) => { const x = X(p[0]), y = Y(p[1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.strokeStyle = col.hit; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+    const last = d.pts[d.pts.length - 1];
+    ctx.beginPath(); ctx.arc(X(last[0]), Y(last[1]), 4, 0, 6.2832); ctx.fillStyle = col.hit; ctx.fill();
+  }
+  /* right-hand labels, pushed apart so they never overlap */
+  const labels = [];
+  if (!has) { /* no guesses to label */ }
+  else if (same) labels.push({ y: Y(d.g2), t: 'both ' + d.g2, c: col.ink, b: false });
+  else { labels.push({ y: Y(d.g1), t: '1st ' + d.g1, c: col.ink2, b: false }); labels.push({ y: Y(d.g2), t: '2nd ' + d.g2, c: col.ink, b: false }); }
+  if (d.truth != null) labels.push({ y: Y(d.truth), t: fmtPct(d.truth), c: col.truth, b: true });
+  labels.sort((a, b) => a.y - b.y);
+  const minGap = 13;
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < minGap) labels[i].y = labels[i - 1].y + minGap;
+  const over = labels.length ? labels[labels.length - 1].y - (T + h + 2) : 0;
+  if (over > 0) for (let i = labels.length - 1; i >= 0; i--) { labels[i].y -= over; if (i && labels[i].y - labels[i - 1].y >= minGap) break; }
+  for (let i = labels.length - 2; i >= 0; i--) if (labels[i + 1].y - labels[i].y < minGap) labels[i].y = labels[i + 1].y - minGap;
+  ctx.textAlign = 'left';
+  labels.forEach((l) => { ctx.font = (l.b ? '600 12px ' : '500 11px ') + col.mono; ctx.fillStyle = l.c; ctx.fillText(l.t, L + w + 8, l.y); });
+}
+
+/* ------------------------------------------------------------------ round */
+let machine = null;
+const R = { slot: null, pz: null, dayN: 0, prog: null, busy: false, pts: [], res: null, delta: null, token: 0 };
+const slotEl = { today: 'slot-today', drill: 'slot-drill', arch: 'slot-arch' };
+
+function setSlider(v) {
+  const inp = $('gIn'); inp.value = v;
+  $('gOut').textContent = String(Math.round(+inp.value));
+}
+function showBand() {
+  const p = R.prog, band = $('gBand');
+  if (!p || !p.n) { band.hidden = true; $('lgBand').hidden = true; return; }
+  const w = SG.wilson(p.h, p.n);
+  band.style.setProperty('--a', (w[0] / 100).toFixed(4)); band.style.setProperty('--b', (w[1] / 100).toFixed(4));
+  band.hidden = false; $('lgBand').hidden = false;
+}
+function showTally(h, n, live) {
+  $('capYesN').textContent = h.toLocaleString('en-US'); $('capNoN').textContent = (n - h).toLocaleString('en-US');
+  const t = $('rTally');
+  if (!n) t.textContent = 'Nothing run yet';
+  else t.textContent = h.toLocaleString('en-US') + ' of ' + n.toLocaleString('en-US') + ' runs · ' + (h / n * 100).toFixed(n >= 1000 ? 1 : 0) + '%' + (live ? '' : '');
+}
+function evButtons() {
+  const p = R.prog, left = SG.MAX_EVIDENCE - p.n;
+  $('ev10').disabled = R.busy || left < 1; $('ev50').disabled = R.busy || left < 1;
+  $('evHelp').hidden = p.n > 0;
+  const cost = $('evCost'); cost.hidden = left >= 1; cost.textContent = left < 1 ? 'That is all the evidence you can buy: ' + SG.MAX_EVIDENCE + ' runs.' : '';
+  $('rStepSide').textContent = p.n ? 'up to ' + SG.W_SECOND + ', minus ' + SG.evidenceCost(p.n) + ' for evidence' : 'worth up to ' + SG.W_SECOND;
+  $('rLock').disabled = R.busy;
+}
+
+function startRound(slot, pz, dayN) {
+  R.token++; R.slot = slot; R.pz = pz; R.dayN = dayN || 0; R.busy = false; R.pts = []; R.res = null; R.delta = null;
+  const host = $(slotEl[slot]), art = $('round');
+  if (art.parentNode !== host) host.appendChild(art);
+  art.hidden = false; host.hidden = false;
+  if (!machine) { readColors(); machine = Machine($('mc')); } else { machine.stop(); machine.resize(); }
+
+  /* ticket header */
+  if (slot === 'drill') { $('rNo').textContent = 'Drill'; $('rDate').textContent = SG.CONCEPT[pz.c].name; }
+  else { $('rNo').textContent = 'No. ' + pad4(dayN); $('rDate').textContent = fmtDate(SG.dateOfDay(dayN)); }
+  const pips = $('rLvl').children; for (let i = 0; i < 4; i++) pips[i].className = i < pz.lvl ? 'on' : '';
+  $('rLvl').setAttribute('aria-label', 'Difficulty ' + pz.lvl + ' of 4');
+  const back = $('rBack'); back.hidden = slot === 'today'; back.textContent = slot === 'drill' ? 'All drills' : 'All past puzzles';
+  $('rQ').textContent = pz.q; $('capYes').textContent = pz.yes; $('capNo').textContent = pz.no; $('rNote').textContent = '';
+
+  /* progress for this slot */
+  const key = slot === 'drill' ? pz.id : 'd' + dayN;
+  let p = save.cur[slot];
+  if (!p || p.key !== key) { p = { key, phase: 'first', g1: null, n: 0, h: 0 }; save.cur[slot] = p; }
+  R.prog = p;
+  const done = slot === 'drill' ? (p.phase === 'done' ? p.res : null) : resultFor(dayN);
+  if (done) { R.res = done; renderDone(true); } else renderGuess();
+}
+
+function renderGuess() {
+  const p = R.prog, first = p.phase === 'first';
+  $('stGuess').hidden = false; $('stDone').hidden = true; $('stGuess').classList.toggle('second', !first);
+  $('rStep').textContent = first ? 'Your first guess' : 'Your second guess';
+  $('rStepSide').textContent = first ? 'worth up to ' + SG.W_FIRST : 'worth up to ' + SG.W_SECOND;
+  $('rEv').hidden = first; $('gLegend').hidden = first;
+  const ghost = $('gGhost'); ghost.hidden = first;
+  const trk = $('gTrk');
+  if (first) {
+    trk.classList.add('fresh'); $('gIn').value = 50; $('gOut').textContent = '?';
+    $('gBand').hidden = true; machine.set(0, 0); showTally(0, 0);
+    $('rLock').textContent = 'Lock in first guess'; $('rLock').disabled = true;
+  } else {
+    trk.classList.remove('fresh'); ghost.style.setProperty('--p', (p.g1 / 100).toFixed(4));
+    setSlider(p.d != null ? p.d : p.g1); showBand(); machine.set(p.h, p.n - p.h); showTally(p.h, p.n);
+    $('rLock').textContent = 'Lock in second guess'; evButtons();
+  }
+}
+
+function onSlide() {
+  const p = R.prog; if (!p || p.phase === 'done') return;
+  $('gTrk').classList.remove('fresh'); $('gOut').textContent = String(Math.round(+$('gIn').value));
+  if (p.phase === 'first') $('rLock').disabled = false; else p.d = +$('gIn').value;
+}
+function nudge(dv) {
+  const inp = $('gIn'), fresh = $('gTrk').classList.contains('fresh');
+  inp.value = Math.max(0, Math.min(100, (fresh ? 50 : +inp.value) + dv)); onSlide();
+}
+
+function lockGuess() {
+  const p = R.prog; if (!p || R.busy) return;
+  if (p.phase === 'first') {
+    p.g1 = Math.round(+$('gIn').value); p.phase = 'evidence'; p.d = p.g1;
+    if (!save.seenHow) { save.seenHow = true; $('how').open = false; }
+    persist(); renderGuess(); say('First guess locked at ' + p.g1 + ' percent. You can buy evidence, then lock a second guess.');
+    setTimeout(() => bringIntoView($('rLock'), 'nearest'), 30); return;
+  }
+  if (p.phase !== 'evidence') return;
+  const pz = R.pz, g2 = Math.round(+$('gIn').value), sc = SG.scoreRound(p.g1, g2, p.n, pz.x);
+  const res = { g1: p.g1, g2, n: p.n, h: p.h, sc: sc.total, t: Date.now() };
+  const before = stats();
+  let counted = false;
+  if (R.slot === 'drill') { const d = save.drills[pz.c] || { n: 0, s: 0 }; d.n++; d.s += sc.total; save.drills[pz.c] = d; }
+  else if (R.slot === 'today' && R.dayN === SG.dayNumber()) { save.days[R.dayN] = res; counted = true; }
+  else save.arch[R.dayN] = res;
+  p.phase = 'done'; p.res = res; persist();
+  const now = stats();
+  R.res = res; R.delta = counted ? { r0: before.rating, r1: now.rating, streak: now.streak } : null;
+  renderDone(false); refreshChrome();
+}
+
+function buyEvidence(k) {
+  const p = R.prog, pz = R.pz; if (!p || p.phase !== 'evidence' || R.busy) return;
+  k = Math.min(k, SG.MAX_EVIDENCE - p.n); if (k <= 0) return;
+  const rng = SG.makeRng(newSeed()), outs = [], notes = [];
+  for (let i = 0; i < k; i++) { const o = {}; outs.push(!!pz.sim(rng, o)); notes.push(o.note || ''); }
+  let shownN = p.n, shownH = p.h; const base = p.n, token = R.token;
+  /* commit before animating, so a reload cannot re-roll the evidence */
+  p.n += k; p.h += outs.filter(Boolean).length; persist();
+  R.busy = true; evButtons();
+  machine.drop(outs, k <= 10 ? 120 : 30, (hit) => {
+    if (token !== R.token) return;
+    const note = notes[shownN - base]; shownN++; if (hit) shownH++;
+    showTally(shownH, shownN); tick(hit);
+    $('rNote').textContent = 'Run ' + shownN + ': ' + (note || (hit ? R.pz.yes : R.pz.no));
+  }, () => {
+    if (token !== R.token) return;
+    R.busy = false; showTally(p.h, p.n); showBand(); evButtons();
+    say(p.h + ' of ' + p.n + ' runs so far, ' + Math.round(p.h / p.n * 100) + ' percent.');
+    if (machine.unit > 1) $('rNote').textContent = 'Each marble now stands for ' + machine.unit + ' runs';
+  });
+}
+
+const say = (t) => { const s = $('sr'); if (s) s.textContent = t; };
+function bringIntoView(node, where) {
+  try { node.scrollIntoView({ block: where || 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { /* older browsers */ }
+}
+function offBy(e) { return e <= 1 ? 'within 1' : 'off by ' + Math.round(e); }
+function renderDone(instant) {
+  const pz = R.pz, res = R.res, sc = SG.scoreRound(res.g1, res.g2, res.n, pz.x), token = R.token;
+  $('stGuess').hidden = true; $('rEv').hidden = true; $('stDone').hidden = false; $('resBody').hidden = true;
+  $('rNote').textContent = ''; $('chartCap').textContent = 'Running the story ' + REVEAL_RUNS.toLocaleString('en-US') + ' times';
+  $('shareBox').hidden = true; $('rShare').textContent = 'Copy my result';
+  const rng = SG.makeRng(newSeed()); let done = 0, hitsAcc = 0, nextCk = 1, lastTick = 0; R.pts = [];
+  const step = (k) => {
+    let h = 0;
+    for (let i = 0; i < k; i++) { if (pz.sim(rng)) { h++; hitsAcc++; } done++; if (done >= nextCk) { R.pts.push([done, hitsAcc / done * 100]); nextCk = Math.max(done + 1, Math.ceil(done * 1.05)); } }
+    return h;
+  };
+  const chart = () => drawChart($('chart'), { pts: R.pts, g1: res.g1, g2: res.g2, truth: null, total: REVEAL_RUNS });
+  const finish = () => {
+    if (token !== R.token) return;
+    if (!R.pts.length || R.pts[R.pts.length - 1][0] !== done) R.pts.push([done, hitsAcc / done * 100]);
+    drawChart($('chart'), { pts: R.pts, g1: res.g1, g2: res.g2, truth: pz.x, total: REVEAL_RUNS });
+    showTally(hitsAcc, done);
+    $('rNote').textContent = 'Each marble stands for ' + machine.unit + ' runs';
+    $('chartCap').textContent = 'The red line is the share of runs where it happened. It settles on the blue line, the exact answer.';
+    fillResult(pz, res, sc, instant);
+    say('Exact answer ' + fmtPct(pz.x) + '. Your score is ' + sc.total + ' out of 100.');
+    if (!instant) bringIntoView($('chart'), 'start');
+  };
+  if (!instant) bringIntoView($('rQ'), 'start');
+  machine.pour(REVEAL_RUNS, instant ? 0 : 3800, step, (h, n) => {
+    if (token !== R.token) return;
+    showTally(h, n); chart();
+    const now = performance.now(); if (now - lastTick > 70) { lastTick = now; tick(Math.random() < h / Math.max(1, n)); }
+  }, finish);
+}
+
+function fillResult(pz, res, sc, instant) {
+  $('resBody').hidden = false;
+  $('exactVal').textContent = fmtPct(pz.x);
+  $('scV').textContent = SG.verdict(sc);
+  const lines = $('scLines'); lines.textContent = '';
+  const row = (label, strong, tail, pts, cls) => {
+    const dt = el('dt', cls ? { class: cls } : null, [label + ' ']); if (strong) dt.appendChild(el('b', { text: strong })); if (tail) dt.appendChild(document.createTextNode(' ' + tail));
+    lines.appendChild(dt); lines.appendChild(el('dd', cls ? { class: cls, text: pts } : { text: pts }));
+  };
+  row('First guess', res.g1 + '%', '· ' + offBy(sc.e1), '+' + sc.p1 + ' of ' + SG.W_FIRST);
+  row('Second guess', res.g2 + '%', '· ' + offBy(sc.e2), '+' + sc.p2 + ' of ' + SG.W_SECOND);
+  row('Evidence', plural(res.n, 'run'), '', sc.cost ? '−' + sc.cost : '0');
+  const v = $('scV'); v.classList.remove('pop'); if (!instant && !reduceMotion()) { void v.offsetWidth; v.classList.add('pop'); }
+  const scN = $('scN');
+  if (instant || reduceMotion()) scN.textContent = String(sc.total);
+  else {
+    const t0 = performance.now(), token = R.token;
+    const up = (now) => { if (token !== R.token) return; const k = Math.min(1, (now - t0) / 700); scN.textContent = String(Math.round(sc.total * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(up); };
+    requestAnimationFrame(up); chime();
+  }
+  const meta = $('scMeta'); meta.textContent = '';
+  const chip = (t) => meta.appendChild(el('span', { class: 'chip', text: t }));
+  if (R.slot === 'today' && save.days[R.dayN]) {
+    const st = stats();
+    if (R.delta) chip('Rating ' + R.delta.r0 + ' → ' + R.delta.r1); else chip('Rating ' + st.rating);
+    if (st.streak > 0) chip(st.streak + '-day streak');
+  } else if (R.slot === 'drill') chip('Practice: rating unchanged');
+  else chip(save.days[R.dayN] ? 'Played on the day' : 'From the archive: rating unchanged');
+  $('whyT').textContent = pz.drill ? 'Why ' + fmtPct(pz.x) + '?' : pz.name;
+  $('whyP').textContent = pz.why;
+  const wd = $('whyDrill'); wd.hidden = R.slot === 'drill'; wd.textContent = 'Practice this idea: ' + SG.CONCEPT[pz.c].name;
+  $('rShare').hidden = R.slot === 'drill';
+  $('rAgain').textContent = R.slot === 'drill' ? 'Another drill on this idea' : R.slot === 'arch' ? 'Back to the archive' : 'Practice with a drill';
+  $('rYest').hidden = !(R.slot === 'today' && today > 1 && !resultFor(today - 1));
+  nextLine();
+}
+function nextLine() {
+  const n = $('rNext');
+  if (R.slot !== 'today' || !R.res) { n.textContent = R.slot === 'drill' ? SG.CONCEPT[R.pz.c].primer : ''; return; }
+  const now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), m = Math.max(1, Math.round((mid - now) / 60000));
+  n.textContent = 'Next puzzle in ' + (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min';
+}
+function shareResult() {
+  const pz = R.pz, res = R.res; if (!res) return;
+  const sc = SG.scoreRound(res.g1, res.g2, res.n, pz.x), st = stats();
+  const site = !IN_CLAUDE && location.protocol === 'https:' ? location.host : '';
+  const text = SG.shareText(R.dayN, sc, R.slot === 'today' ? st.streak : 0, site);
+  const box = $('shareBox'), btn = $('rShare');
+  const fallback = () => { box.value = text; box.hidden = false; box.focus(); box.select(); btn.textContent = 'Select and copy the text below'; };
+  try { navigator.clipboard.writeText(text).then(() => { btn.textContent = 'Copied. Paste it anywhere.'; setTimeout(() => { btn.textContent = 'Copy my result'; }, 2600); }, fallback); } catch (e) { fallback(); }
+}
+
+/* ------------------------------------------------------------------ views */
+let view = 'today';
+function refreshChrome() {
+  const st = stats(), chip = $('streakChip');
+  chip.hidden = st.streak < 1; chip.textContent = st.streak + '-day streak';
+}
+function show(v, keepHash) {
+  if (['today', 'practice', 'archive', 'you'].indexOf(v) < 0) v = 'today';
+  view = v;
+  ['today', 'practice', 'archive', 'you'].forEach((k) => { $('v-' + k).hidden = k !== v; const t = $('tab-' + k); if (k === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  if (!keepHash) { try { if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v); } catch (e) { /* ignore */ } }
+  if (machine) machine.stop();
+  if (v === 'today') { $('how').open = !save.seenHow; startRound('today', SG.dailyPuzzle(today), today); }
+  else if (v === 'practice') renderPractice();
+  else if (v === 'archive') renderArchive();
+  else renderYou();
+  refreshChrome();
+}
+
+function drillsLeft() { if (save.free.day !== today) save.free = { day: today, used: 0 }; return Math.max(0, FREE_DRILLS - save.free.used); }
+function renderPractice() {
+  const cur = save.cur.drill, live = cur && cur.phase !== 'done' ? SG.puzzleById(cur.key) : null;
+  $('slot-drill').hidden = true; $('practice-list').hidden = false;
+  $('drillQuota').textContent = save.member ? 'Season Pass preview: unlimited drills in every idea.' : FREE_DRILLS + ' free drills a day. ' + plural(drillsLeft(), 'drill') + ' left today.';
+  $('quickDrill').textContent = live ? 'Resume your drill' : 'Quick drill, any idea';
+  const rows = $('conceptRows'); rows.textContent = '';
+  SG.CONCEPTS.forEach((c) => {
+    const d = save.drills[c.key];
+    rows.appendChild(el('div', { class: 'row' }, [
+      el('h3', { text: c.name }), el('p', { text: c.primer }),
+      el('span', { class: 'stat', text: d && d.n ? 'Average ' + Math.round(d.s / d.n) + ' over ' + plural(d.n, 'drill') : 'Not tried yet' }),
+      el('button', { type: 'button', class: 'go', text: 'Drill', 'aria-label': 'Drill: ' + c.name, onclick: () => newDrill(c.key) }),
+    ]));
+  });
+}
+function newDrill(concept) {
+  if (!save.member && drillsLeft() < 1) { openPass(); return; }
+  if (!save.member) save.free.used++;
+  save.seq++;
+  const pz = SG.makeDrill(concept, save.seq + '-' + (newSeed() % 100000));
+  save.cur.drill = { key: pz.id, phase: 'first', g1: null, n: 0, h: 0 }; persist(true);
+  $('practice-list').hidden = true; startRound('drill', pz, 0);
+  $('round').scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+}
+function quickDrill() {
+  const cur = save.cur.drill, live = cur && cur.phase !== 'done' ? SG.puzzleById(cur.key) : null;
+  if (live) { $('practice-list').hidden = true; startRound('drill', live, 0); return; }
+  newDrill(SG.CONCEPTS[Math.floor(Math.random() * SG.CONCEPTS.length)].key);
+}
+
+function renderArchive() {
+  $('slot-arch').hidden = true; $('archive-list').hidden = false;
+  const rows = $('archRows'); rows.textContent = '';
+  $('archSub').textContent = today <= 1 ? 'Nothing here yet. Yesterday\'s puzzle shows up tomorrow.' : save.member ? 'Season Pass preview: every past puzzle is open.' : 'Yesterday\'s puzzle is free. The rest come with the Season Pass.';
+  for (let n = today - 1; n >= 1 && n > today - 366; n--) {
+    const pz = SG.dailyPuzzle(n), res = resultFor(n), open = save.member || n === today - 1 || !!res;
+    const btn = res ? el('button', { type: 'button', class: 'go done', text: String(res.sc), 'aria-label': 'No. ' + n + ', your score ' + res.sc + '. See the result.' })
+      : el('button', { type: 'button', class: 'go' + (open ? '' : ' locked'), text: open ? 'Play' : 'Pass', 'aria-label': (open ? 'Play No. ' : 'Season Pass needed for No. ') + n });
+    btn.addEventListener('click', () => { if (!open) { openPass(); return; } $('archive-list').hidden = true; startRound('arch', pz, n); $('round').scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); });
+    rows.appendChild(el('div', { class: 'row' }, [
+      el('span', { class: 'a-no', text: 'No. ' + pad4(n) + ' · ' + fmtDate(SG.dateOfDay(n)) }),
+      el('h3', { text: res ? pz.name : 'Not played' }),
+      el('span', { class: 'stat', text: res ? SG.CONCEPT[pz.c].name : 'Difficulty ' + pz.lvl + ' of 4' }),
+      btn,
+    ]));
+  }
+}
+
+function renderYou() {
+  const st = stats();
+  $('rankName').textContent = SG.rankName(st.rating);
+  $('stRating').textContent = String(st.rating); $('stStreak').textContent = String(st.streak);
+  $('stGames').textContent = String(st.games); $('stAvg').textContent = st.games ? String(Math.round(st.avg)) : '0';
+  const hist = st.hist.slice(-14), wrap = $('histWrap'); wrap.hidden = hist.length < 2;
+  if (hist.length >= 2) {
+    const bars = $('histBars'); bars.textContent = '';
+    hist.forEach((h) => { const b = el('i', { title: 'No. ' + h.n + ': ' + h.sc }); b.style.height = Math.max(4, h.sc) + '%'; bars.appendChild(b); });
+    $('histFrom').textContent = 'No. ' + hist[0].n; $('histTo').textContent = 'No. ' + hist[hist.length - 1].n;
+    bars.setAttribute('aria-label', 'Your last ' + hist.length + ' daily scores: ' + hist.map((h) => h.sc).join(', '));
+  }
+  const facts = $('facts'); facts.textContent = ''; $('factsEmpty').hidden = st.games >= 3; facts.hidden = st.games < 3;
+  if (st.games >= 3) {
+    const b = Math.round(st.bias), gain = st.e1 - st.e2;
+    facts.appendChild(el('li', { text: Math.abs(b) < 2 ? 'Your first guesses lean neither high nor low.' : 'Your first guesses run ' + plural(Math.abs(b), 'point') + ' too ' + (b > 0 ? 'high' : 'low') + ' on average.' }));
+    facts.appendChild(el('li', { text: 'First guesses miss by ' + st.e1.toFixed(1) + ' points on average, second guesses by ' + st.e2.toFixed(1) + '.' }));
+    facts.appendChild(el('li', { text: gain > 0.5 ? 'Second-guessing moves you ' + gain.toFixed(1) + ' points closer.' : gain < -0.5 ? 'Second-guessing moves you ' + (-gain).toFixed(1) + ' points further away. Trust your first answer more.' : 'Second-guessing barely changes your accuracy.' }));
+    facts.appendChild(el('li', { text: 'You buy ' + Math.round(st.evidence) + ' runs of evidence per puzzle on average.' }));
+  }
+  /* by idea: daily and archive results plus drills */
+  const table = $('ideaTable'), agg = {}; table.textContent = '';
+  const add = (c, sc) => { const a = agg[c] || (agg[c] = { n: 0, s: 0 }); a.n++; a.s += sc; };
+  Object.keys(save.days).forEach((n) => add(SG.dailyPuzzle(+n).c, save.days[n].sc));
+  Object.keys(save.arch).forEach((n) => add(SG.dailyPuzzle(+n).c, save.arch[n].sc));
+  Object.keys(save.drills).forEach((c) => { const a = agg[c] || (agg[c] = { n: 0, s: 0 }); a.n += save.drills[c].n; a.s += save.drills[c].s; });
+  const keys = SG.CONCEPTS.filter((c) => agg[c.key]).sort((a, b) => agg[a.key].s / agg[a.key].n - agg[b.key].s / agg[b.key].n);
+  $('ideaWrap').hidden = !keys.length; $('ideaLock').hidden = save.member || !keys.length; table.hidden = !save.member;
+  if (save.member && keys.length) {
+    ['Idea', 'Played', 'Average'].forEach((t) => table.appendChild(el('span', { class: 'hd', text: t })));
+    keys.forEach((c) => { table.appendChild(el('span', { text: c.name })); table.appendChild(el('span', { text: String(agg[c.key].n) })); table.appendChild(el('span', { text: String(Math.round(agg[c.key].s / agg[c.key].n)) })); });
+  }
+  $('passState').textContent = save.member ? 'You are previewing the pass-holder side on this device.' : 'You are on the free side: one puzzle a day, yesterday\'s puzzle, and ' + FREE_DRILLS + ' drills.';
+  setSwitch($('soundSw'), save.sound); cloudUi();
+  const rd = $('reelDay'); rd.max = String(today); if (!rd.value) rd.value = String(Math.max(1, today - 1));
+}
+
+/* ------------------------------------------------------------ pass + bits */
+function setSwitch(b, on) { b.setAttribute('aria-checked', on ? 'true' : 'false'); }
+function openPass() { setSwitch($('memberSw'), save.member); const d = $('passDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+function closePass() { const d = $('passDlg'); try { d.close(); } catch (e) { d.removeAttribute('open'); } if (view === 'practice') renderPractice(); else if (view === 'archive') renderArchive(); else if (view === 'you') renderYou(); }
+function soundUi() {
+  const on = save.sound; $('sndWave').style.display = on ? '' : 'none'; $('sndOff').style.display = on ? 'none' : '';
+  $('sndBtn').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); setSwitch($('soundSw'), on);
+}
+function toggleSound() { save.sound = !save.sound; persist(true); soundUi(); if (save.sound) tick(true); }
+let resetArmed = 0;
+function resetAll() {
+  const btn = $('resetBtn'), hint = $('resetHint');
+  if (Date.now() - resetArmed > 6000) { resetArmed = Date.now(); btn.textContent = 'Yes, erase'; hint.textContent = 'This cannot be undone. Press again to confirm.'; return; }
+  resetArmed = 0; const keep = { member: save.member, sound: save.sound };
+  save = Object.assign(blankSave(), keep, { seenHow: true }); persist(true); cloudPush(true);
+  btn.textContent = 'Erase'; hint.textContent = 'Erased. You are starting fresh.'; renderYou(); refreshChrome();
+}
+
+/* ------------------------------------------------------------- reel maker
+   Plays one puzzle hands-free in a 9:16 frame so the daily short can be screen-recorded:
+   question (4 s), countdown (5 s), 10,000 runs (5.5 s), answer. */
+let reelToken = 0, reelMachine = null, reelDayN = 0;
+function reelQuiet(q) { $('reelCtl').classList.toggle('quiet', q); }
+function closeReel() { reelToken++; if (reelMachine) reelMachine.stop(); $('reel').hidden = true; document.documentElement.style.overflow = ''; }
+function playReel(n) {
+  const pz = SG.dailyPuzzle(n), token = ++reelToken; reelDayN = n;
+  $('reel').hidden = false; document.documentElement.style.overflow = 'hidden';
+  $('reelNo').textContent = 'No. ' + pad4(n); $('reelQ').textContent = pz.q; $('reelQ').classList.toggle('long', pz.q.length > 250);
+  $('reelYes').textContent = pz.yes; $('reelNo2').textContent = pz.no; $('reelYesN').textContent = '0'; $('reelNoN').textContent = '0';
+  ['reelTally', 'reelChart', 'reelAns', 'reelAsk', 'reelFoot'].forEach((id) => { $(id).hidden = true; });
+  if (reelMachine) reelMachine.stop();
+  reelMachine = Machine($('reelMc')); reelMachine.set(0, 0);
+  const at = (ms, fn) => setTimeout(() => { if (token === reelToken) fn(); }, ms);
+  reelQuiet(false); at(1200, () => reelQuiet(true));
+  at(4000, () => { $('reelAsk').hidden = false; $('reelCount').textContent = '5'; });
+  for (let i = 1; i < 5; i++) at(4000 + i * 1000, () => { $('reelCount').textContent = String(5 - i); tick(false); });
+  at(9000, () => {
+    $('reelAsk').hidden = true; $('reelTally').hidden = false; $('reelChart').hidden = false;
+    const rng = SG.makeRng(newSeed()), pts = []; let done = 0, acc = 0, nextCk = 1, lastTick = 0;
+    const step = (k) => { let h = 0; for (let i = 0; i < k; i++) { if (pz.sim(rng)) { h++; acc++; } done++; if (done >= nextCk) { pts.push([done, acc / done * 100]); nextCk = Math.max(done + 1, Math.ceil(done * 1.05)); } } return h; };
+    const tally = (h, m) => { $('reelYesN').textContent = h.toLocaleString('en-US'); $('reelNoN').textContent = (m - h).toLocaleString('en-US'); $('reelTally').textContent = m.toLocaleString('en-US') + ' runs · ' + (h / m * 100).toFixed(1) + '%'; };
+    reelMachine.pour(REVEAL_RUNS, 5500, step, (h, m) => {
+      if (token !== reelToken) return;
+      tally(h, m); drawChart($('reelChart'), { pts, g1: null, g2: null, truth: null, total: REVEAL_RUNS });
+      const now = performance.now(); if (now - lastTick > 70) { lastTick = now; tick(Math.random() < h / Math.max(1, m)); }
+    }, () => {
+      if (token !== reelToken) return;
+      tally(acc, done); $('reelChart').hidden = true; $('reelVal').textContent = fmtPct(pz.x); $('reelAns').hidden = false; $('reelFoot').hidden = false; chime();
+      at(6000, () => reelQuiet(false));
+    });
+  });
+}
+
+/* -------------------------------------------------------- cloud backup
+   Optional: when this page runs as a Claude artifact, results can be backed up to the viewer's
+   private space (data/users/<id>/save) so they follow the player across devices. The game is
+   fully playable without it; everything here fails quiet. */
+const cloud = { state: 'local', ref: null, remote: null, definitive: false, writing: false, dirty: false, perms: null, timer: 0 };
+const cloudDoc = () => ({ v: 1, days: save.days, arch: save.arch, drills: save.drills });
+function canon(d) {
+  const sortObj = (o) => { const out = {}; Object.keys(o || {}).sort().forEach((k) => { const v = o[k]; out[k] = v && typeof v === 'object' ? sortObj(v) : v; }); return out; };
+  return JSON.stringify(sortObj({ days: (d && d.days) || {}, arch: (d && d.arch) || {}, drills: (d && d.drills) || {} }));
+}
+function cloudUi() {
+  const s = $('cloudState'), b = $('cloudBtn'); if (!s) return;
+  const msg = { local: 'Your progress is saved in this browser.', ask: 'Your progress is saved in this browser. Back it up to keep it across devices.', busy: 'Connecting to your backup.',
+    on: 'Backed up to your Claude account. It follows you across devices.', denied: 'Backup was declined. You can allow it from this page\'s Permissions menu.', slow: 'Backup cannot be reached right now. Your progress is still saved in this browser.',
+    off: 'Backup is not available here. Your progress is saved in this browser.' };
+  s.textContent = msg[cloud.state] || msg.local; b.hidden = cloud.state !== 'ask';
+}
+function setCloud(st) { cloud.state = st; cloudUi(); }
+function cloudPush(force) {
+  if (!cloud.ref || cloud.state !== 'on' || !cloud.definitive) return;
+  if (!force && canon(cloudDoc()) === canon(cloud.remote)) return;
+  if (cloud.writing) { cloud.dirty = true; return; }
+  cloud.writing = true; const doc = JSON.parse(JSON.stringify(cloudDoc()));
+  cloud.ref.set(doc).then(() => { cloud.remote = doc; }, () => { /* keep local copy; try again on the next change */ })
+    .then(() => { cloud.writing = false; if (cloud.dirty) { cloud.dirty = false; cloudPush(); } });
+}
+function cloudSnap(snap) {
+  const fromCache = !!(snap.metadata && snap.metadata.fromCache);
+  if (!fromCache) { cloud.definitive = true; clearTimeout(cloud.timer); if (cloud.state !== 'on') setCloud('on'); }
+  const data = snap.exists ? snap.data() : null;
+  if (data) {
+    cloud.remote = data;
+    const merged = SG.mergeSaves(cloudDoc(), data);
+    if (canon(merged) !== canon(cloudDoc())) {
+      save.days = merged.days; save.arch = merged.arch; save.drills = merged.drills; persist(true);
+      if (!R.busy && !(R.prog && R.prog.phase === 'evidence')) show(view, true); else refreshChrome();
+    }
+  } else if (!fromCache) cloud.remote = null;
+  cloudPush();
+}
+async function cloudStart(interactive) {
+  try {
+    if (!IN_CLAUDE) { setCloud('local'); return; }
+    const perms = await window.claude.use('permissions');
+    if (interactive) {
+      setCloud('busy');
+      if (perms) { const st = await perms.request(['db', 'user']); if (st.db === 'denied') { setCloud('denied'); return; } if (st.db !== 'granted') { setCloud('off'); return; } }
+    } else {
+      if (!perms) { setCloud('off'); return; }
+      const st = await perms.state('db');
+      if (st === 'prompt') { setCloud('ask'); return; }
+      if (st !== 'granted') { setCloud(st === 'denied' ? 'denied' : 'off'); return; }
+    }
+    const both = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const db = both[0], user = both[1];
+    if (!db || !user) { setCloud('off'); return; }
+    const uid = await user.id();
+    if (!uid) { setCloud('off'); return; }
+    cloud.ref = db.doc('data/users/' + uid + '/save');
+    cloud.timer = setTimeout(() => { if (!cloud.definitive) setCloud('slow'); }, 10000);
+    cloud.ref.onSnapshot(cloudSnap, () => { clearTimeout(cloud.timer); cloud.ref = null; setCloud('slow'); });
+  } catch (e) { setCloud('off'); }
+}
+
+/* ------------------------------------------------------------------- boot */
+function boot() {
+  loadLocal(); readColors(); soundUi();
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => show(t.getAttribute('data-view'))));
+  const inp = $('gIn'); inp.addEventListener('input', onSlide); inp.addEventListener('change', () => { if (R.prog && R.prog.phase === 'evidence') persist(true); });
+  inp.addEventListener('pointerdown', () => { if ($('gTrk').classList.contains('fresh')) setTimeout(onSlide, 0); });
+  $('gMinus').addEventListener('click', () => nudge(-1)); $('gPlus').addEventListener('click', () => nudge(1));
+  $('rLock').addEventListener('click', lockGuess);
+  $('ev10').addEventListener('click', () => buyEvidence(10)); $('ev50').addEventListener('click', () => buyEvidence(50));
+  $('rShare').addEventListener('click', shareResult);
+  $('rBack').addEventListener('click', () => { if (machine) machine.stop(); R.token++; if (R.slot === 'drill') renderPractice(); else renderArchive(); });
+  $('rAgain').addEventListener('click', () => { if (R.slot === 'drill') newDrill(R.pz.c); else if (R.slot === 'arch') renderArchive(); else show('practice'); });
+  $('rYest').addEventListener('click', () => { const n = today - 1; show('archive'); $('archive-list').hidden = true; startRound('arch', SG.dailyPuzzle(n), n); });
+  $('whyDrill').addEventListener('click', () => { const c = R.pz.c; show('practice'); newDrill(c); });
+  $('quickDrill').addEventListener('click', quickDrill);
+  $('openPass').addEventListener('click', openPass); $('ideaLock').addEventListener('click', openPass);
+  $('passClose').addEventListener('click', closePass); $('passDlg').addEventListener('close', () => { if (view === 'practice') renderPractice(); else if (view === 'archive') renderArchive(); else if (view === 'you') renderYou(); });
+  $('memberSw').addEventListener('click', () => { save.member = !save.member; persist(true); setSwitch($('memberSw'), save.member); });
+  $('soundSw').addEventListener('click', toggleSound); $('sndBtn').addEventListener('click', toggleSound);
+  $('resetBtn').addEventListener('click', resetAll); $('cloudBtn').addEventListener('click', () => cloudStart(true));
+  $('reelGo').addEventListener('click', () => { const n = Math.max(1, Math.min(today, Math.round(+$('reelDay').value) || today - 1 || 1)); $('reelDay').value = n; playReel(n); });
+  $('reelClose').addEventListener('click', closeReel); $('reelAgain').addEventListener('click', () => playReel(reelDayN));
+  $('reelStage').addEventListener('click', () => { reelQuiet(false); const t = reelToken; setTimeout(() => { if (t === reelToken && $('reelAns').hidden) reelQuiet(true); }, 2500); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('reel').hidden) closeReel(); });
+  $('how').addEventListener('toggle', () => { if (!$('how').open && !save.seenHow) { save.seenHow = true; persist(true); } });
+
+  const repaint = () => { readColors(); if (machine) machine.redraw(); if (R.res && !$('stDone').hidden && R.pts.length) drawChart($('chart'), { pts: R.pts, g1: R.res.g1, g2: R.res.g2, truth: $('resBody').hidden ? null : R.pz.x, total: REVEAL_RUNS }); };
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint); } catch (e) { /* old browser */ }
+  try { new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) { /* ignore */ }
+  let rw = 0; window.addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(() => { if (machine && !$('round').hidden) machine.resize(); repaint(); }, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(repaint);
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== view) show(h, true); });
+  /* a new puzzle at local midnight, even if the page stays open */
+  setInterval(() => { const t = SG.dayNumber(); if (t !== today) { today = t; if (view === 'today' && !R.busy) show('today', true); else refreshChrome(); } else if (view === 'today') nextLine(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { const t = SG.dayNumber(); if (t !== today) { today = t; show(view, true); } } });
+
+  /* the reel maker is a tool for whoever runs the game: shown inside Claude, or on the website with ?maker */
+  $('makerPanel').hidden = !(IN_CLAUDE || /[?&]maker\b/.test(location.search));
+  show(location.hash.slice(1) || 'today', true);
+  cloudStart(false);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+</body>
+</html>
