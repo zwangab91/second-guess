@@ -20,7 +20,9 @@ const text = (page, id) => page.evaluate((i) => document.getElementById(i).textC
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme, timezoneId: 'America/Los_Angeles' });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  /* the website build loads its fonts from Google; an offline or sandboxed run cannot reach them, and that is not a page error */
+  const isFontHost = (u) => /fonts\.(googleapis|gstatic)\.com/.test(u || '');
+  page.on('console', (m) => { if (m.type() === 'error' && !isFontHost((m.location() || {}).url)) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   // freeze "today" to Fri 11 Dec 2026, 5 pm local
   await page.clock.install({ time: new Date('2026-12-11T17:02:00-08:00') });

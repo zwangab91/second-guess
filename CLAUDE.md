@@ -8,7 +8,6 @@ Read `HANDOFF.md` first for what exists, what was checked and what comes next.
 ```
 npm install                       # fonts for the offline preview and the link-preview card
 python3 build.py                  # site/index.html (website), dist/second-guess.html (Claude artifact), dist/preview.html
-SITE_URL=https://… python3 build.py   # same, with absolute link-preview tags for the live site
 node tests/check_engine.js        # every puzzle: formula vs independent exact value vs simulation
 node tests/drive.js               # plays the game in headless Chromium (PAGE=../site/index.html to test the website build)
 node tests/playtest.js            # score spread and ratings for four simulated player types
@@ -17,7 +16,8 @@ node tools/make_og.js             # regenerates site/og.png
 
 ## Rules that must keep holding
 
-- `site/` is committed and is what Render serves. Rebuild it (`python3 build.py`) in the same commit as any change under `src/`.
+- `site/` is committed and is what Render serves at https://second-guess.onrender.com (static site `second-guess`). Rebuild it (`python3 build.py`) in the same commit as any change under `src/`.
+- The repo is public and Render has no GitHub app on it, so a push does not deploy by itself: trigger a deploy on Render after pushing.
 - A new or changed daily needs its exact value in `tests/exact.py` and a passing `check_engine.js`. Never ship a puzzle whose simulator and exact answer have not been checked against each other.
 - `BANK` order is the calendar (No. 1 = 1 Dec 2026). Do not reorder or remove published dailies; append.
 - Stats (streak, rating, averages) are derived from `save.days`, never stored. Keep it that way so saves can be merged.

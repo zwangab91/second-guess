@@ -1,5 +1,7 @@
 # Second Guess
 
+Play it: https://second-guess.onrender.com
+
 A daily odds puzzle. One everyday question a day asks for the chance of something. The player makes a
 first guess on a slider, can buy simulated runs of the story as evidence (marbles dropping into two
 jars), locks a second guess, then watches the story run 10,000 times.

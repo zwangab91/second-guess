@@ -5,10 +5,12 @@
   dist/preview.html       the artifact page inside a stand-in host skeleton, fonts loaded from
                           node_modules so it renders offline for local checks
 
-Set SITE_URL (for example https://second-guess.onrender.com) to give the website absolute
-link-preview tags.
+The website's link-preview tags need its public address: LIVE_URL below, or SITE_URL in the
+environment to override it (set SITE_URL= to leave the tags out).
 """
 import os, pathlib, re, sys
+
+LIVE_URL = 'https://second-guess.onrender.com'
 
 root = pathlib.Path(__file__).parent
 src = root / 'src'
@@ -48,7 +50,7 @@ local = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]
 # ---- the public website: a complete document
 RESET = (':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
          'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}')
-site_url = os.environ.get('SITE_URL', '').rstrip('/')
+site_url = os.environ.get('SITE_URL', LIVE_URL).rstrip('/')
 DESC = 'One question a day about chance. Guess, check your guess against evidence, guess again, then watch it run 10,000 times.'
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFD23F'/%3E"
         "%3Ccircle cx='32' cy='34' r='17' fill='%23E5402F'/%3E%3Ccircle cx='26' cy='27' r='4.5' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E")
