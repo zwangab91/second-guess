@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: site/ is rebuilt from src/ (build.py output matches the committed files)
+        run: |
+          python3 build.py
+          git diff --exit-code -- site/
+      - name: Puzzles agree with exact answers and simulation
+        run: node tests/check_engine.js
+      - name: Play the artifact build in Chromium
+        run: node tests/drive.js
+      - name: Play the website build in Chromium
+        run: node tests/drive.js
+        env:
+          PAGE: ../site/index.html
+      - name: Analytics stay off by default and send the right events when on
+        run: node tests/analytics.js

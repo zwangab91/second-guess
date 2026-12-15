@@ -11,7 +11,10 @@ python3 build.py                  # site/index.html (website), dist/second-guess
 node tests/check_engine.js        # every puzzle: formula vs independent exact value vs simulation
 node tests/drive.js               # plays the game in headless Chromium (PAGE=../site/index.html to test the website build)
 node tests/playtest.js            # score spread and ratings for four simulated player types
+node tests/analytics.js           # demand counts: off by default, right events when on
+npm test                          # everything CI runs
 node tools/make_og.js             # regenerates site/og.png
+node tools/counts.mjs             # reads the abacus demand counts (when ANALYTICS=abacus:...)
 ```
 
 ## Rules that must keep holding
@@ -23,10 +26,10 @@ node tools/make_og.js             # regenerates site/og.png
 - Stats (streak, rating, averages) are derived from `save.days`, never stored. Keep it that way so saves can be merged.
 - Evidence is committed to the save before it animates, so a reload cannot re-roll it.
 - The page must work with no network beyond fonts, no account, and blocked storage.
-- No payments, tracking or third-party scripts without the owner's say-so.
+- No payments, tracking or third-party scripts without the owner's say-so. Demand counts exist but stay off until the owner sets `ANALYTICS` in `build.py` (or says to).
 
 ## Working agreements
 
 - Keep Claude credited on commits (author, or a `Co-Authored-By: Claude …` trailer), so it shows as a contributor.
-- Run `check_engine.js` and `drive.js` before pushing.
+- Run `npm test` (or at least `check_engine.js` and `drive.js`) before pushing. CI runs the same on every PR.
 - The owner judges by outcome: ship the change, then report what was done and what was checked.

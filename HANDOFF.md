@@ -23,10 +23,18 @@ guess, then watches the story run 10,000 times. Whether people come back daily i
 - A headless browser played a daily, three drills and an archive puzzle, in both themes, on both builds.
 - Not checked: real devices, real players, the artifact's optional cloud backup button.
 
+## Update, 15 Dec 2026
+
+- Demand counts are built and tested but **off**: set `ANALYTICS` in `build.py` (README,
+  "Measuring demand"). `abacus:second-guess` works with no account; GoatCounter needs a free one.
+  Waiting on the owner's OK to turn it on (repo rule: no tracking without the owner's say-so).
+- CI runs every test on pushes and pull requests, and checks `site/` matches a fresh build.
+- Launch post drafts (Show HN, Reddit, X) are in `docs/drafts/launch.md`. Not posted.
+
 ## Next, in order
 
 1. **Get real players and measure return visits.** Day-1 and day-7 return rates come before
-   anything else. Needs privacy-respecting analytics (owner's choice of tool).
+   anything else. The counter is ready; turn it on, then post the launch drafts one channel a day.
 2. **A small backend** for the crowd's guesses ("closer than 71% of players") and for accounts and
    cross-device saves. The save shape `{days, arch, drills}` is ready to post as-is.
 3. **The daily short.** The reel maker already renders question → countdown → reveal → answer.

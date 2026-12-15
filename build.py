@@ -7,10 +7,41 @@
 
 The website's link-preview tags need its public address: LIVE_URL below, or SITE_URL in the
 environment to override it (set SITE_URL= to leave the tags out).
+
+Demand counts are off until ANALYTICS below (or ANALYTICS in the environment) is set: either
+abacus:<namespace> (no account needed) or a GoatCounter site code / count URL. Only the website
+build gets a counter; the Claude artifact never does. No cookies; see "Measuring demand" in README.md.
 """
-import os, pathlib, re, sys
+import json, os, pathlib, re, sys
 
 LIVE_URL = 'https://second-guess.onrender.com'
+ANALYTICS = ''   # the one switch for demand counts: '' = off. See "Measuring demand" in README.md.
+
+
+def analytics_tags(value, host):
+    """The counter setup for the website build, or '' when analytics are off.
+    value: 'abacus:<namespace>'          anonymous public counters at abacus.jasoncameron.dev (no account)
+           '<code>'                      a GoatCounter site code (https://<code>.goatcounter.com)
+           'https://host/count'          a self-hosted, GoatCounter-compatible count endpoint
+    host:  the live site's host name; abacus counts are sent only from there, so previews don't count."""
+    value = (value or '').strip()
+    if not value:
+        return ''
+    m = re.fullmatch(r'abacus:([a-z0-9][a-z0-9-]{2,40})', value)
+    if m:
+        cfg = {'kind': 'abacus', 'ns': m.group(1), 'host': host}
+        return '<script>window.SG_ANALYTICS=%s</script>\n' % json.dumps(cfg, separators=(',', ':'))
+    if re.fullmatch(r'[a-z0-9][a-z0-9-]{1,48}', value):
+        endpoint = 'https://%s.goatcounter.com/count' % value
+    elif re.fullmatch(r'https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._/-]*)?', value):
+        endpoint = value
+    else:
+        sys.exit('ANALYTICS must be abacus:<namespace>, a GoatCounter site code, or an https count URL')
+    origin = re.match(r'https://[^/]+', endpoint).group(0)
+    script = 'https://gc.zgo.at/count.js' if endpoint.endswith('.goatcounter.com/count') else origin + '/count.js'
+    return ('<script>window.SG_ANALYTICS={"kind":"gc"}</script>\n'
+            '<script data-goatcounter="%s" async src="%s"></script>\n' % (endpoint, script))
+
 
 root = pathlib.Path(__file__).parent
 src = root / 'src'
@@ -69,9 +100,10 @@ if site_url:
              '<meta property="og:image" content="%s/og.png">' % site_url, '<meta property="og:image:width" content="1200">',
              '<meta property="og:image:height" content="630">']
 head_site = re.sub(r'<meta name="claude:[^>]*>\n?', '', head)
-doc = ('<!doctype html>\n<html lang="en">\n<head>\n' + '\n'.join(meta) + '\n<style>' + RESET + '</style>\n' + head_site +
+counter = analytics_tags(os.environ.get('ANALYTICS', ANALYTICS), re.sub(r'^https?://|/.*$', '', site_url))
+doc = ('<!doctype html>\n<html lang="en">\n<head>\n' + '\n'.join(meta) + '\n<style>' + RESET + '</style>\n' + head_site + counter +
        '</head>\n<body>\n' + body + '\n<script>\n' + engine + '\n</script>\n<script>\n' + ui + '\n</script>\n</body>\n</html>\n')
 site = root / 'site'
 site.mkdir(exist_ok=True)
 (site / 'index.html').write_text(doc)
-print('built', len(page), 'bytes;', len(faces), 'local font faces for the preview; website at site/index.html' + (' for ' + site_url if site_url else ''))
+print('built', len(page), 'bytes;', len(faces), 'local font faces for the preview; website at site/index.html' + (' for ' + site_url if site_url else '') + ('; analytics ON' if counter else '; analytics off'))
