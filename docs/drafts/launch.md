@@ -5,10 +5,8 @@ Status: **drafts only, nothing posted.** Every post below needs the owner's OK b
 
 ## Before any post goes out
 
-1. **Turn the counts on first.** A launch without them teaches nothing. Set `ANALYTICS` in
-   `build.py` (`abacus:second-guess` needs no account; a GoatCounter code needs a free account),
-   run `python3 build.py`, commit, push, trigger a Render deploy. Check the live page source shows
-   `SG_ANALYTICS`. See "Measuring demand" in README.md.
+1. Counts are on since 15 Dec 2026 (`abacus:second-guess`). Before posting, run
+   `node tools/counts.mjs` once to confirm counters are moving. See "Measuring demand" in README.md.
 2. Post on a weekday morning US time. One channel per day, so each channel's spike is readable in
    the per-day counts (`node tools/counts.mjs`).
 3. Read the per-channel result 7 days later: new players that day, share of them back on day 1

@@ -15,7 +15,7 @@ build gets a counter; the Claude artifact never does. No cookies; see "Measuring
 import json, os, pathlib, re, sys
 
 LIVE_URL = 'https://second-guess.onrender.com'
-ANALYTICS = ''   # the one switch for demand counts: '' = off. See "Measuring demand" in README.md.
+ANALYTICS = 'abacus:second-guess'   # the one switch for demand counts: '' = off. On since 15 Dec 2026 (owner's OK). See "Measuring demand" in README.md.
 
 
 def analytics_tags(value, host):

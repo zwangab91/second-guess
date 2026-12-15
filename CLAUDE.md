@@ -26,7 +26,7 @@ node tools/counts.mjs             # reads the abacus demand counts (when ANALYTI
 - Stats (streak, rating, averages) are derived from `save.days`, never stored. Keep it that way so saves can be merged.
 - Evidence is committed to the save before it animates, so a reload cannot re-roll it.
 - The page must work with no network beyond fonts, no account, and blocked storage.
-- No payments, tracking or third-party scripts without the owner's say-so. Demand counts exist but stay off until the owner sets `ANALYTICS` in `build.py` (or says to).
+- No payments, tracking or third-party scripts without the owner's say-so. Anonymous demand counts (`ANALYTICS = 'abacus:second-guess'` in `build.py`) are on with the owner's OK of 15 Dec 2026; adding any other tracker or third-party script still needs the owner's say-so.
 
 ## Working agreements
 

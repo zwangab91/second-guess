@@ -13,8 +13,11 @@ const check = (ok, msg) => { if (!ok) { fail++; console.log('FAIL  ' + msg); } e
 
 /* the build side: default off, a code turns it on, anything odd is refused */
 const site = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
-check(!/data-goatcounter|gc\.zgo\.at|SG_ANALYTICS=|abacus\.jasoncameron/.test(site.replace(/'https:\/\/abacus\.jasoncameron\.dev\/hit\/'/, '')), 'committed website build has no counter (analytics off by default)');
+const setting = (fs.readFileSync(path.join(ROOT, 'build.py'), 'utf8').match(/^ANALYTICS = '([^']*)'/m) || [])[1] || '';
 const tags = (v) => execFileSync('python3', ['-I', path.join(__dirname, 'counter_tags.py'), v], { encoding: 'utf8' });
+if (setting) check(site.indexOf(tags(setting)) > 0, 'committed website build carries the counter set in build.py (' + setting + ')');
+else check(!/data-goatcounter|gc\.zgo\.at|SG_ANALYTICS=/.test(site), 'committed website build has no counter (ANALYTICS is off)');
+check(!/SG_ANALYTICS=/.test(fs.readFileSync(path.join(ROOT, 'dist/second-guess.html'), 'utf8')), 'the Claude artifact build never carries a counter');
 check(tags('') === '', 'empty code: no tags');
 check(tags('abacus:second-guess') === '<script>window.SG_ANALYTICS={"kind":"abacus","ns":"second-guess","host":"second-guess.onrender.com"}</script>\n', 'abacus:<ns> -> abacus config bound to the live host');
 check(/data-goatcounter="https:\/\/secondguess\.goatcounter\.com\/count" async src="https:\/\/gc\.zgo\.at\/count\.js"/.test(tags('secondguess')), 'site code -> goatcounter.com endpoint');
@@ -41,7 +44,8 @@ const events = (page) => page.evaluate(() => window.__ev.slice());
   const errors = [];
   async function open(cfg, extra) {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Los_Angeles' }, extra || {}));
-    if (cfg) await ctx.addInitScript((c) => { window.SG_ANALYTICS = c; }, cfg);
+    /* pin the config so the page's own setting (the live one, bound to the live host) can't replace it */
+    await ctx.addInitScript((c) => { Object.defineProperty(window, 'SG_ANALYTICS', { value: c || undefined, writable: false }); }, cfg || null);
     await ctx.addInitScript(STUB);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
@@ -90,7 +94,7 @@ const events = (page) => page.evaluate(() => window.__ev.slice());
   check((await events(elsewhere)).length === 0, 'abacus: nothing sent off the live host');
   /* Do Not Track / Global Privacy Control */
   const gpcCtx = await browser.newContext({ timezoneId: 'America/Los_Angeles' });
-  await gpcCtx.addInitScript(() => { window.SG_ANALYTICS = { kind: 'gc' }; Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }); });
+  await gpcCtx.addInitScript(() => { Object.defineProperty(window, 'SG_ANALYTICS', { value: { kind: 'gc' }, writable: false }); Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }); });
   await gpcCtx.addInitScript(STUB);
   const gpc = await gpcCtx.newPage(); await gpc.goto(url); await gpc.waitForTimeout(300);
   check((await events(gpc)).length === 0, 'Global Privacy Control: nothing sent');
