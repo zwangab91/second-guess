@@ -28,7 +28,7 @@ const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 
 /* ------------------------------------------------------------------ save */
 const KEY = 'second-guess.save.v1';
-function blankSave() { return { v: 1, days: {}, arch: {}, drills: {}, cur: {}, free: { day: 0, used: 0 }, member: false, sound: false, seenHow: false, seq: 0 }; }
+function blankSave() { return { v: 1, days: {}, arch: {}, drills: {}, cur: {}, free: { day: 0, used: 0 }, member: false, sound: false, seenHow: false, seq: 0, first: 0, seen: 0 }; }
 let save = blankSave();
 function loadLocal() {
   try { const raw = window.localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && s.v === 1) save = Object.assign(blankSave(), s); } } catch (e) { /* storage blocked: play without it */ }
@@ -40,6 +40,53 @@ function persist(localOnly) {
 let today = SG.dayNumber();
 const stats = () => SG.deriveStats(save.days, today);
 const resultFor = (n) => save.days[n] || save.arch[n] || null;
+
+/* ------------------------------------------------------------- analytics
+   Anonymous counts only: no cookies, no ids, nothing about the player leaves the page except an
+   event name. Off unless the website build was given an ANALYTICS value (build.py), which sets
+   window.SG_ANALYTICS; inside Claude and on a build without one, every call below does nothing.
+   Also off for players who send Do Not Track or Global Privacy Control.
+   Backends: "abacus" adds 1 to a public counter per event per puzzle day (key n0015-visit-new),
+   sent only from the live host; "gc" hands the event to GoatCounter's count.js.
+   Return visits come from the local save: `first` is the day this device first opened the game,
+   so "visit/new" on day X and "cohort/d1" on day X+1 give the day-1 return rate. */
+const ANA = window.SG_ANALYTICS || null;
+const anaOn = !!ANA && !(navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) &&
+  !(ANA.kind === 'abacus' && ANA.host && location.hostname !== ANA.host);
+const trackQ = [];
+let trackTries = 0;
+function trackFlush() {
+  const gc = window.goatcounter;
+  if (gc && typeof gc.count === 'function') {
+    while (trackQ.length) { const name = trackQ.shift(); try { gc.count({ path: 'ev/' + name, title: name, event: true }); } catch (e) { /* ignore */ } }
+    return;
+  }
+  /* count.js loads async; wait for it a little, then give up quietly (blocked or offline) */
+  if (trackQ.length && trackTries++ < 20) setTimeout(trackFlush, 500);
+}
+function track(name) {
+  if (!anaOn) return;
+  if (ANA.kind === 'abacus') {
+    const key = 'n' + pad4(today) + '-' + name.replace(/\//g, '-');
+    try { fetch('https://abacus.jasoncameron.dev/hit/' + ANA.ns + '/' + key, { mode: 'cors', credentials: 'omit', keepalive: true }).catch(() => {}); } catch (e) { /* counting never breaks the page */ }
+    return;
+  }
+  trackQ.push(name); trackFlush();
+}
+/* once per local day per device: new or returning, and the day-1/7/30 cohort marks */
+function trackVisit() {
+  const fresh = !save.first;
+  if (fresh) {
+    const played = Object.keys(save.days).concat(Object.keys(save.arch)).map(Number).filter((n) => n > 0);
+    save.first = played.length ? Math.min(today, Math.min.apply(null, played)) : today;
+  }
+  if (save.seen === today) { if (fresh) persist(true); return; }
+  save.seen = today; persist(true);
+  const age = today - save.first;
+  track(age === 0 && fresh ? 'visit/new' : 'visit/return');
+  if (age === 1 || age === 7 || age === 30) track('cohort/d' + age);
+  if (save.days[today - 1]) track('streak/played-yesterday');
+}
 
 /* ---------------------------------------------------------------- colors */
 let col = null;
@@ -332,6 +379,7 @@ function lockGuess() {
   const p = R.prog; if (!p || R.busy) return;
   if (p.phase === 'first') {
     p.g1 = Math.round(+$('gIn').value); p.phase = 'evidence'; p.d = p.g1;
+    track('start/' + (R.slot === 'drill' ? 'drill' : R.slot === 'today' ? 'daily' : 'archive'));
     if (!save.seenHow) { save.seenHow = true; $('how').open = false; }
     persist(); renderGuess(); say('First guess locked at ' + p.g1 + ' percent. You can buy evidence, then lock a second guess.');
     setTimeout(() => bringIntoView($('rLock'), 'nearest'), 30); return;
@@ -345,6 +393,7 @@ function lockGuess() {
   else if (R.slot === 'today' && R.dayN === SG.dayNumber()) { save.days[R.dayN] = res; counted = true; }
   else save.arch[R.dayN] = res;
   p.phase = 'done'; p.res = res; persist();
+  track(R.slot === 'drill' ? 'play/drill' : counted ? 'play/daily' : 'play/archive');
   const now = stats();
   R.res = res; R.delta = counted ? { r0: before.rating, r1: now.rating, streak: now.streak } : null;
   renderDone(false); refreshChrome();
@@ -456,6 +505,7 @@ function shareResult() {
   const site = !IN_CLAUDE && location.protocol === 'https:' ? location.host : '';
   const text = SG.shareText(R.dayN, sc, R.slot === 'today' ? st.streak : 0, site);
   const box = $('shareBox'), btn = $('rShare');
+  track('share');
   const fallback = () => { box.value = text; box.hidden = false; box.focus(); box.select(); btn.textContent = 'Select and copy the text below'; };
   try { navigator.clipboard.writeText(text).then(() => { btn.textContent = 'Copied. Paste it anywhere.'; setTimeout(() => { btn.textContent = 'Copy my result'; }, 2600); }, fallback); } catch (e) { fallback(); }
 }
@@ -567,7 +617,7 @@ function renderYou() {
 
 /* ------------------------------------------------------------ pass + bits */
 function setSwitch(b, on) { b.setAttribute('aria-checked', on ? 'true' : 'false'); }
-function openPass() { setSwitch($('memberSw'), save.member); const d = $('passDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+function openPass() { track('pass/open'); setSwitch($('memberSw'), save.member); const d = $('passDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
 function closePass() { const d = $('passDlg'); try { d.close(); } catch (e) { d.removeAttribute('open'); } if (view === 'practice') renderPractice(); else if (view === 'archive') renderArchive(); else if (view === 'you') renderYou(); }
 function soundUi() {
   const on = save.sound; $('sndWave').style.display = on ? '' : 'none'; $('sndOff').style.display = on ? 'none' : '';
@@ -578,7 +628,7 @@ let resetArmed = 0;
 function resetAll() {
   const btn = $('resetBtn'), hint = $('resetHint');
   if (Date.now() - resetArmed > 6000) { resetArmed = Date.now(); btn.textContent = 'Yes, erase'; hint.textContent = 'This cannot be undone. Press again to confirm.'; return; }
-  resetArmed = 0; const keep = { member: save.member, sound: save.sound };
+  resetArmed = 0; const keep = { member: save.member, sound: save.sound, first: save.first, seen: save.seen };
   save = Object.assign(blankSave(), keep, { seenHow: true }); persist(true); cloudPush(true);
   btn.textContent = 'Erase'; hint.textContent = 'Erased. You are starting fresh.'; renderYou(); refreshChrome();
 }
@@ -699,7 +749,7 @@ function boot() {
   $('quickDrill').addEventListener('click', quickDrill);
   $('openPass').addEventListener('click', openPass); $('ideaLock').addEventListener('click', openPass);
   $('passClose').addEventListener('click', closePass); $('passDlg').addEventListener('close', () => { if (view === 'practice') renderPractice(); else if (view === 'archive') renderArchive(); else if (view === 'you') renderYou(); });
-  $('memberSw').addEventListener('click', () => { save.member = !save.member; persist(true); setSwitch($('memberSw'), save.member); });
+  $('memberSw').addEventListener('click', () => { save.member = !save.member; persist(true); setSwitch($('memberSw'), save.member); if (save.member) track('pass/preview-on'); });
   $('soundSw').addEventListener('click', toggleSound); $('sndBtn').addEventListener('click', toggleSound);
   $('resetBtn').addEventListener('click', resetAll); $('cloudBtn').addEventListener('click', () => cloudStart(true));
   $('reelGo').addEventListener('click', () => { const n = Math.max(1, Math.min(today, Math.round(+$('reelDay').value) || today - 1 || 1)); $('reelDay').value = n; playReel(n); });
@@ -721,6 +771,7 @@ function boot() {
   /* the reel maker is a tool for whoever runs the game: shown inside Claude, or on the website with ?maker */
   $('makerPanel').hidden = !(IN_CLAUDE || /[?&]maker\b/.test(location.search));
   show(location.hash.slice(1) || 'today', true);
+  trackVisit();
   cloudStart(false);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

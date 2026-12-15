@@ -4,7 +4,7 @@
   "description": "Second Guess: a daily odds puzzle",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/check_engine.js && node tests/drive.js",
+    "test": "node tests/check_engine.js && node tests/drive.js && PAGE=../site/index.html node tests/drive.js && node tests/analytics.js",
     "og": "node tools/make_og.js"
   },
   "dependencies": {
@@ -12,5 +12,8 @@
     "@fontsource/figtree": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
 }
