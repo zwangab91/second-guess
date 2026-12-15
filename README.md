@@ -57,8 +57,9 @@ generators, seeded by day number, so the calendar never runs out.
 
 ## Measuring demand
 
-Counts are **off** until the one switch, `ANALYTICS` in `build.py`, is set and the site is rebuilt
-and deployed. It takes one of:
+Counts are **on** since 15 Dec 2026 (`ANALYTICS = 'abacus:second-guess'` in `build.py`, owner's OK).
+Read them with `node tools/counts.mjs`. Set the switch to `''`, rebuild and deploy to turn them off.
+It takes one of:
 
 | Value | Where counts go | Needs |
 | --- | --- | --- |
